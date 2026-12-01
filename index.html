@@ -56,13 +56,6 @@
         }
         .tension-pulse { animation: tensionHeartbeat 0.7s infinite; }
 
-        @keyframes cardPop {
-            0% { transform: scale(0.95); }
-            50% { transform: scale(1.04); }
-            100% { transform: scale(1); }
-        }
-        .animate-card-pop { animation: cardPop 0.28s ease-out; }
-
         @keyframes shakeHard {
             0%, 100% { transform: translateX(0); }
             20% { transform: translateX(-6px) rotate(-1deg); }
@@ -457,35 +450,53 @@
         </div>
     </div>
 
-    <!-- Rules Modal -->
+    <!-- Simplified & Clear Game Rules Modal -->
     <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-panel border border-mshOrange/40 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col p-5 shadow-2xl">
+        <div class="bg-panel border border-mshOrange/40 rounded-3xl max-w-2xl w-full max-h-[86vh] flex flex-col p-5 shadow-2xl">
             <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
-                <h3 class="text-base sm:text-lg font-black text-mshOrange">📖 دليل وقوانين لعبة MSH</h3>
+                <h3 class="text-base sm:text-lg font-black text-mshOrange">📖 إزاي تلعب MSH؟ (الشرح الكامل ببساطة)</h3>
                 <button onclick="closeRulesModal()" class="w-8 h-8 rounded-xl bg-white/10 text-zinc-300 font-black">✕</button>
             </div>
-            <div class="flex-1 overflow-y-auto space-y-4 text-xs sm:text-sm text-zinc-200 leading-relaxed pl-1">
-                <div class="bg-obsidian/80 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
-                    <h4 class="font-black text-amber-300">1️⃣ فكرة اللعبة وتوزيع الشبكة (16 كارت)</h4>
-                    <p>• <strong>نظام 2 فرق:</strong> 6 كروت للبرتقالي 🟠 + 6 للبلاتيني ⚪ + 4 فخاخ (قنابل ومحايد).</p>
-                    <p>• <strong>نظام 3 فرق:</strong> 4 كروت لكل فريق (برتقالي / بلاتيني / سماوي) + 2 قنبلة + 2 محايد.</p>
-                    <p>• <strong>نظام 4 فرق:</strong> 4 كروت لكل فريق (برتقالي / بلاتيني / سماوي / أخضر) بدون محايد.</p>
-                    <p>• بعد كل دور تنزل <strong>16 كارت جديد تماماً</strong> لمنع استغلال التلميحات السابقة.</p>
+            <div class="flex-1 overflow-y-auto space-y-3.5 text-xs sm:text-sm text-zinc-200 leading-relaxed pl-1">
+                <!-- Step 1 -->
+                <div class="bg-obsidian/85 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
+                    <h4 class="font-black text-amber-300 text-sm">1️⃣ الفكرة باختصار والأدوار جوه الفريق</h4>
+                    <p>• بتتقسموا لـ <strong>فريقين، 3 فرق، أو 4 فرق</strong> (من 2 لـ 4 لاعبين في كل فريق).</p>
+                    <p>• جوه كل فريق في دورين بس:</p>
+                    <p class="pr-3">🎙️👑 <strong>الواصف (مايك #1):</strong> ده الوحيد اللي شايف ألوان الـ 16 كارت، ومهمته يربط أكبر عدد من كروت فريقه بكلمة واحدة.</p>
+                    <p class="pr-3">🔍 <strong>المخمّنين (#2، #3، #4):</strong> شايفين الكلمات بس من غير ألوان، وبيحاولوا يكتشفوا كروت فريقهم من تلميح الواصف.</p>
                 </div>
 
-                <div class="bg-obsidian/80 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
-                    <h4 class="font-black text-amber-300">2️⃣ طريقة اللعب والتصويت الجماعي 🗳️</h4>
-                    <p>• <strong>التيم ليدر (مايك #1 👑):</strong> الوحيد اللي شايف ألوان الكروت. يحدد عدد كروت الرهان (والكلمة المفتاحية اختيارية لو هتقولها في المكالمة الصوتية).</p>
-                    <p>• <strong>المخمّنين:</strong> في فرق الـ 3 أو 4 لاعبين، لازم <strong>كل المخمّنين</strong> يصوّتوا ويتفقوا على نفس الكارت عشان يتفتح تلقائياً! (وفي 2 ضد 2 يكفي دبل كليك).</p>
+                <!-- Step 2 -->
+                <div class="bg-obsidian/85 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
+                    <h4 class="font-black text-amber-300 text-sm">2️⃣ خطوات اللعب في كل جولة</h4>
+                    <p><strong>أولاً — الرهان (دور الواصف):</strong> الواصف بيبص على الشبكة ويحدد هيراهن على كام كارت (مثلاً 3 كروت)، ويكتب كلمة مفتاحية واحدة (أو يقولها صوت في المكالمة). <span class="text-red-300 font-bold">ممنوع تماماً تقول كلمة موجودة على الشبكة أو جزء منها!</span></p>
+                    <p><strong>ثانياً — التخمين والتصويت الجماعي 🗳️:</strong> المخمّنين يتناقشوا ويختاروا الكروت. لو الفريق فيه مخمّنين أو تلاتة، <strong>لازم كلكم تصوّتوا وتختاروا نفس الكارت</strong> عشان يتفتح!</p>
+                    <p><strong>ثالثاً — إمتى الـ 16 كارت بيتغيروا؟ 🔄</strong> الـ 16 كارت بيفضلوا ثابتين طول الجولة عشان كل الفرق تلعب على نفس اللوحة؛ وأول ما <strong>كل الفرق تخلّص دورها في الجولة</strong>، بتنزل 16 كلمة جديدة تماماً للجولة اللي بعدها!</p>
                 </div>
 
-                <div class="bg-obsidian/80 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
-                    <h4 class="font-black text-amber-300">3️⃣ جدول النقاط والمفاجآت 🏆</h4>
-                    <p>• <strong>الرهان الكامل (يا كله يا بلاش):</strong> 1 كارت = <strong>1ن</strong> | 2 كارت = <strong>3ن</strong> | 3 كروت = <strong>5ن</strong> | 4 كروت = <strong>7ن</strong> (أو <strong>10ن</strong> في نظام 3/4 فرق) | 5 كروت = <strong>9ن</strong> | 6 كروت انتحاري = <strong>15ن</strong>!</p>
-                    <p>• <strong>🔥 جولة الدبل (×2):</strong> كل 3 جولات تتضاعف نقاط الرهان وكارت الحظ ×2.</p>
-                    <p>• <strong>⚡ كارت الحظ الذهبي (+2ن):</strong> مخفي عن الجميع (حتى الواصف!) ويدي +2 نقطة إضافية عند كشفه ضمن الرهان.</p>
-                    <p>• <strong>💣 القنبلة:</strong> تخصم <strong>-3 نقاط</strong> وتنهي الدور فوراً.</p>
-                    <p>• <strong>🚨 المخالفة:</strong> بموافقة تيم ليدر الفريق الخصم، يُلغى دوره بـ <strong>0 نقاط</strong>.</p>
+                <!-- Step 3 -->
+                <div class="bg-obsidian/85 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
+                    <h4 class="font-black text-amber-300 text-sm">3️⃣ نظام النقاط (الرهان يا كله يا بلاش! 🏆)</h4>
+                    <p>• لو فتحتوا كل الكروت اللي راهنتوا عليها صح بتاخدوا النقاط كاملة؛ لكن لو فتحتوا كارت غلط أو محايد دوركم بيخلص بـ <strong>0 نقاط</strong>:</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1 text-[11px] font-black text-center">
+                        <div class="bg-panel p-2 rounded-xl border border-white/10">1 كارت = <span class="text-emerald-400">1 نقطة</span></div>
+                        <div class="bg-panel p-2 rounded-xl border border-white/10">2 كارت = <span class="text-emerald-400">3 نقاط</span></div>
+                        <div class="bg-panel p-2 rounded-xl border border-white/10">3 كروت = <span class="text-emerald-400">5 نقاط</span></div>
+                        <div class="bg-panel p-2 rounded-xl border border-white/10">4 كروت = <span class="text-emerald-400">7ن (أو 10ن في 3/4 فرق)</span></div>
+                        <div class="bg-panel p-2 rounded-xl border border-white/10">5 كروت = <span class="text-emerald-400">9 نقاط</span></div>
+                        <div class="bg-panel p-2 rounded-xl border border-amber-500/40 text-amber-300">6 كروت انتحاري = 15 نقطة 🔥</div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-obsidian/85 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
+                    <h4 class="font-black text-amber-300 text-sm">4️⃣ المفاجآت، القنابل، وكروت الرخامة 😈</h4>
+                    <p>• <strong>🔥 جولة الدبل (×2):</strong> كل 3 جولات (الجولة 3، 6، 9...) بتتضاعف كل النقاط ×2.</p>
+                    <p>• <strong>⚡ كارت الحظ الذهبي (+2ن):</strong> كارت سري مستخبي حتى عن الواصف! لو فتحتموه ضمن رهانكم بتاخدوا <strong>+2 نقطة بونص</strong> فوراً.</p>
+                    <p>• <strong>💣 القنبلة (-3 نقاط):</strong> لو فتحتوا قنبلة، دوركم بيخلص فوراً ويتخصم من رصيدكم <strong>-3 نقاط</strong>.</p>
+                    <p>• <strong>😈 كارت الرخامة:</strong> لكل فريق كارت رخامة واحد طول الجيم (لخبطة كروت، تغمية شاشة، عد تنازلي 10ث...) يستخدمه ضد الخصم في أي لحظة!</p>
+                    <p>• <strong>🚨 المخالفة:</strong> لو الواصف غش ونطق كلمة محظورة، الفريق المنافس يضغط «مخالفة»؛ وبموافقة التيم ليدر يُلغى دوره بـ <strong>0 نقاط</strong> وينتقل الدور.</p>
                 </div>
             </div>
         </div>
@@ -652,6 +663,10 @@
 
         function getMaxWagerForTeamCount(teamCount) {
             return teamCount === 2 ? 6 : 4;
+        }
+
+        function getRemainingTeamCards(team) {
+            return state.grid.filter(c => !c.revealed && c.owner === team).length;
         }
 
         // ====================================================================
@@ -995,13 +1010,16 @@
             }
             owners = shuffleArray(owners);
 
-            // Pick 1 secret golden card among active team's cards
-            const activeTeamIndices = owners
-                .map((own, idx) => (own === state.activeTeam ? idx : -1))
-                .filter(idx => idx !== -1);
-            const goldenIdx = activeTeamIndices.length > 0
-                ? activeTeamIndices[Math.floor(Math.random() * activeTeamIndices.length)]
-                : -1;
+            // Pick 1 secret golden card for EACH active team so all teams have equal luck on the shared round board
+            const goldenIndices = new Set();
+            getActiveTeamKeys().forEach(tKey => {
+                const teamIndices = owners
+                    .map((own, idx) => (own === tKey ? idx : -1))
+                    .filter(idx => idx !== -1);
+                if (teamIndices.length > 0) {
+                    goldenIndices.add(teamIndices[Math.floor(Math.random() * teamIndices.length)]);
+                }
+            });
 
             state.grid = picked.map((item, idx) => ({
                 id: 'c' + idx,
@@ -1009,7 +1027,7 @@
                 emoji: item.emoji,
                 isCustom: item.catId === 'squad',
                 owner: owners[idx],
-                isGolden: idx === goldenIdx,
+                isGolden: goldenIndices.has(idx),
                 revealed: false
             }));
             state.displayOrder = state.grid.map(c => c.id);
@@ -1136,18 +1154,15 @@
                     state.victoryReason = remote.victoryReason || '';
                     if (remote.liveLog) updateLiveLog(remote.liveLog);
 
-                    // Sync my player ID by device UID
                     const myPlayer = state.players.find(p => p.uid === MY_DEVICE_ID);
                     if (myPlayer) state.focusedPlayerId = myPlayer.id;
 
-                    // Play synced soundboard event once
                     if (remote.soundEvent && remote.soundEvent.id !== lastPlayedSoundId) {
                         lastPlayedSoundId = remote.soundEvent.id;
                         SoundFX.boardReaction(remote.soundEvent.type);
                         showToast(`📢 ${remote.soundEvent.sender}: ${remote.soundEvent.label}`, 'border-amber-400');
                     }
 
-                    // Sync timed sabotage
                     if (state.activeSabotageEffect && state.sabotageEndTime > Date.now()) {
                         if (!state.sabotageTimerInterval) {
                             const sec = Math.ceil((state.sabotageEndTime - Date.now()) / 1000);
@@ -1155,7 +1170,6 @@
                         }
                     }
 
-                    // Sync turn clock
                     if (state.status === 'playing' && state.phase !== 'turnTransition' && state.turnTimeLimit > 0 && state.turnDeadline > Date.now()) {
                         if (!turnClockInterval) startTurnClock(true);
                     } else if (state.status !== 'playing' || state.phase === 'turnTransition') {
@@ -1605,7 +1619,7 @@
             if (state.appMode === 'sandbox' && firstLeader) {
                 state.focusedPlayerId = firstLeader.id;
             }
-            updateLiveLog(`🚀 بدأت المباراة! دور ${state.teamNames.A} — (${firstLeader?.name}) يحدد الرهان.`);
+            updateLiveLog(`🚀 بدأت الجولة 1! دور ${state.teamNames.A} — (${firstLeader?.name}) يحدد الرهان.`);
             if (state.turnTimeLimit > 0) startTurnClock();
             syncOnlineState();
             renderAll();
@@ -1712,14 +1726,14 @@
 
             const prevTeam = state.activeTeam;
             const nextTeam = getNextTeamKey(prevTeam);
-            if (nextTeam === 'A') {
+            const isNewRound = nextTeam === 'A';
+
+            if (isNewRound) {
                 state.roundNumber += 1;
             }
             state.activeTeam = nextTeam;
             state.phase = 'wagering';
-            state.draftWager = 2;
             state.draftKeyword = '';
-            state.confirmedWager = 2;
             state.confirmedKeyword = '';
             state.guessesMadeInTurn = 0;
             state.nominatedCardId = null;
@@ -1730,21 +1744,33 @@
             state.peekCardId = null;
             state.peekCallerTeam = null;
 
-            generateFreshBoard();
+            // Refresh the 16-card board ONLY after all teams finish the round (or if next team has 0 unrevealed cards left)
+            let boardRefreshed = false;
+            if (isNewRound || getRemainingTeamCards(nextTeam) === 0) {
+                generateFreshBoard();
+                boardRefreshed = true;
+            }
+
+            const remainingCards = getRemainingTeamCards(nextTeam);
+            const maxW = Math.max(1, Math.min(getMaxWagerForTeamCount(state.teamCount), remainingCards));
+            state.draftWager = Math.min(2, maxW);
+            state.confirmedWager = state.draftWager;
 
             const nextLeader = state.players.find(p => p.team === state.activeTeam && p.slot === 1);
             if (state.appMode === 'sandbox' && nextLeader) {
                 state.focusedPlayerId = nextLeader.id;
             }
             const dblNote = isDoubleRound() ? ' 🔥 (جولة الدبل ×2!)' : '';
-            updateLiveLog(`🔄 الدور انتقل إلى ${state.teamNames[state.activeTeam]} بلوحة كروت جديدة${dblNote} — (${nextLeader?.name}) يحدد الرهان!`);
+            const boardNote = boardRefreshed ? ' بلوحة كروت جديدة تماماً' : ' على نفس لوحة الجولة';
+            updateLiveLog(`🔄 الدور انتقل إلى ${state.teamNames[state.activeTeam]}${boardNote}${dblNote} — (${nextLeader?.name}) يحدد الرهان!`);
             if (state.turnTimeLimit > 0) startTurnClock();
             syncOnlineState();
             renderAll();
         }
 
         window.setDraftWager = function(num) {
-            const maxW = getMaxWagerForTeamCount(state.teamCount);
+            const remainingCards = getRemainingTeamCards(state.activeTeam);
+            const maxW = Math.max(1, Math.min(getMaxWagerForTeamCount(state.teamCount), remainingCards));
             state.draftWager = Math.max(1, Math.min(maxW, num));
             SoundFX.click();
             renderAll();
@@ -1755,7 +1781,6 @@
             const inp = document.getElementById('wagerKeywordInput');
             const kw = (inp ? inp.value : state.draftKeyword || '').trim();
 
-            // Anti-cheat check if keyword is typed
             if (kw.length > 0) {
                 const normKw = kw.replace(/\s+/g, '').toLowerCase();
                 const forbidden = state.grid.find(c => {
@@ -1800,7 +1825,6 @@
 
             const teamGuessers = state.players.filter(p => p.team === state.activeTeam && p.slot > 1);
             if (teamGuessers.length <= 1) {
-                // 2-step nomination & confirmation for solo guesser
                 if (state.nominatedCardId !== cardId) {
                     SoundFX.click();
                     state.nominatedCardId = cardId;
@@ -1811,7 +1835,6 @@
                     revealCardNow(cardId, actor.id);
                 }
             } else {
-                // Mandatory Unanimous Team Vote for 2+ guessers
                 SoundFX.click();
                 state.cardVotes[actor.id] = cardId;
                 state.nominatedCardId = cardId;
@@ -1837,7 +1860,6 @@
             const mult = isDoubleRound() ? 2 : 1;
 
             if (card.owner === team) {
-                // Correct team card!
                 state.guessesMadeInTurn += 1;
                 if (openerPlayerId) ensurePlayerStat(openerPlayerId).correct += 1;
 
@@ -1853,7 +1875,6 @@
                 }
 
                 if (state.guessesMadeInTurn >= state.confirmedWager) {
-                    // Full wager won!
                     const basePts = getWagerPoints(state.confirmedWager, state.teamCount);
                     const earnedPts = basePts * mult;
                     state.scores[team] = (state.scores[team] || 0) + earnedPts;
@@ -1880,7 +1901,6 @@
                     renderAll();
                 }
             } else if (card.owner === 'bomb') {
-                // Bomb! -3 points and end turn
                 SoundFX.bomb();
                 if (openerPlayerId) ensurePlayerStat(openerPlayerId).mistakes += 1;
                 state.scores[team] = (state.scores[team] || 0) - 3;
@@ -1894,7 +1914,6 @@
                 renderAll();
                 turnTransitionTimeout = setTimeout(() => advanceToNextTurn(), 1700);
             } else {
-                // Neutral or Opponent card -> 0 points and end turn
                 SoundFX.neutral();
                 if (openerPlayerId && card.owner !== 'neutral') ensurePlayerStat(openerPlayerId).mistakes += 1;
                 const ownerLabel = card.owner === 'neutral' ? 'كارت محايد ▪️' : `كارت تبع ${state.teamNames[card.owner]} ${TEAM_META[card.owner].emoji}`;
@@ -2176,7 +2195,6 @@
             const me = state.players.find(p => p.id === state.focusedPlayerId) || state.players[0];
             const isHost = state.appMode === 'sandbox' || (me && me.isHost);
 
-            // Top Role Badge
             const roleBadge = document.getElementById('onlineRoleBadge');
             if (roleBadge && me) {
                 const tMeta = me.team ? TEAM_META[me.team] : null;
@@ -2185,7 +2203,6 @@
                     : `${me.name} • بالانتظار`;
             }
 
-            // Dynamic Scoreboard
             const scoreboard = document.getElementById('topScoreboard');
             if (scoreboard) {
                 const activeTeams = getActiveTeamKeys();
@@ -2197,14 +2214,12 @@
                 }).join('<span class="text-zinc-600">:</span>') + goalTag;
             }
 
-            // Last 5 seconds tension pulse
             const tension = document.getElementById('tensionOverlay');
             if (tension) {
                 const showTension = state.status === 'playing' && state.phase !== 'turnTransition' && state.turnTimeLimit > 0 && state.turnTimeLeft > 0 && state.turnTimeLeft <= 5;
                 tension.classList.toggle('hidden', !showTension);
             }
 
-            // Sandbox switcher pills
             if (state.appMode === 'sandbox') {
                 const pills = document.getElementById('playerSwitcherPills');
                 if (pills) {
@@ -2216,7 +2231,6 @@
                 }
             }
 
-            // Switch Active Main View
             document.getElementById('lobbyView').classList.toggle('hidden', state.status !== 'lobby');
             document.getElementById('playView').classList.toggle('hidden', state.status !== 'playing');
             document.getElementById('victoryView').classList.toggle('hidden', state.status !== 'victory');
@@ -2227,7 +2241,6 @@
         }
 
         function renderLobby(me, isHost) {
-            // Waiting players
             const waiting = state.players.filter(p => !p.team);
             const waitBox = document.getElementById('waitingPlayersBox');
             if (waitBox) {
@@ -2238,7 +2251,6 @@
                 ).join('');
             }
 
-            // Teams Grid
             const activeTeams = getActiveTeamKeys();
             const teamsGrid = document.getElementById('lobbyTeamsGrid');
             if (teamsGrid) {
@@ -2295,7 +2307,6 @@
                 }).join('');
             }
 
-            // Host Settings Controls Sync
             document.querySelectorAll('.host-control').forEach(el => {
                 el.disabled = !isHost;
                 el.classList.toggle('opacity-60', !isHost);
@@ -2340,7 +2351,6 @@
                 autoRotBadge.textContent = state.autoRotateLeader ? 'مفعّل' : 'مغلق';
             }
 
-            // Categories
             document.getElementById('selectedCatCount').textContent = state.selectedCategories.length;
             const catGrid = document.getElementById('categoriesGrid');
             if (catGrid) {
@@ -2355,7 +2365,6 @@
                 }).join('');
             }
 
-            // Custom Squad Tags
             const customCards = parseCustomSquadCards();
             document.getElementById('customSquadCount').textContent = customCards.length;
             const toggleCustomBtn = document.getElementById('btnToggleCustomSquad');
@@ -2382,7 +2391,6 @@
             const isActiveGuesser = isMyTeamTurn && !isLeader;
             const dblMult = isDoubleRound() ? 2 : 1;
 
-            // Pending Foul Banner for Active Team Leader
             if (state.pendingFoul && state.pendingFoul.targetTeam === state.activeTeam) {
                 const callerName = state.teamNames[state.pendingFoul.callerTeam];
                 if (isActiveLeader) {
@@ -2397,22 +2405,26 @@
                         </div>
                     `;
                 }
-                return `<div class="text-center py-2 text-xs font-black text-red-300">🚨 بانتظار رد تيم ليدر ${activeMeta.teamName} على بلاغ المخالفة...</div>`;
+                return `<div class="text-center py-2 text-xs font-black text-red-300">🚨 بانتظار رد تيم ليدر ${state.teamNames[state.activeTeam]} على بلاغ المخالفة...</div>`;
             }
 
             if (state.phase === 'turnTransition') {
-                return `<div class="text-center py-3 text-sm font-black text-amber-300">⏳ جاري تجهيز لوحة الكروت الجديدة والدور التالي...</div>`;
+                return `<div class="text-center py-3 text-sm font-black text-amber-300">⏳ جاري تجهيز الدور التالي...</div>`;
             }
 
             // PHASE 1: WAGERING
             if (state.phase === 'wagering') {
                 if (isActiveLeader) {
-                    const maxW = getMaxWagerForTeamCount(state.teamCount);
+                    const baseMaxW = getMaxWagerForTeamCount(state.teamCount);
+                    const remainingCards = getRemainingTeamCards(state.activeTeam);
+                    const maxW = Math.max(1, Math.min(baseMaxW, remainingCards));
+                    if (state.draftWager > maxW) state.draftWager = maxW;
+
                     const teammates = state.players.filter(p => p.team === state.activeTeam && p.slot > 1);
                     const wagerBtns = Array.from({ length: maxW }, (_, i) => i + 1).map(num => {
                         const pts = getWagerPoints(num, state.teamCount) * dblMult;
                         const selected = state.draftWager === num;
-                        const isSuicide = num === maxW;
+                        const isSuicide = num === baseMaxW;
                         return `
                             <button onclick="setDraftWager(${num})" class="py-2 px-2 rounded-xl border text-center transition ${selected ? 'bg-mshOrange text-obsidian border-amber-300 scale-105 shadow-lg' : 'bg-obsidian/80 border-white/15 text-zinc-200 hover:border-mshOrange'}">
                                 <div class="text-sm font-black">${num} ${num === 1 ? 'كارت' : 'كروت'}</div>
@@ -2420,6 +2432,10 @@
                             </button>
                         `;
                     }).join('');
+
+                    const uncoveredNote = remainingCards < baseMaxW
+                        ? `<div class="text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-1.5">💡 ملحوظة: الخصم كشف لك (${baseMaxW - remainingCards}) كارت بالغلط في دوره، فتبقى لك (${remainingCards}) كروت على الشبكة!</div>`
+                        : '';
 
                     const swapHtml = teammates.length > 0 ? `
                         <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
@@ -2436,6 +2452,7 @@
                                 <span class="text-xs sm:text-sm font-black text-mshOrange">🎙️👑 دورك كواصف! اختر عدد الكروت اللي بتراهن عليها:</span>
                                 <span class="text-[11px] text-zinc-400 font-bold">الألوان ظاهرة قدامك تحت 👇</span>
                             </div>
+                            ${uncoveredNote}
                             <div class="grid grid-cols-3 sm:grid-cols-${maxW} gap-2">${wagerBtns}</div>
                             <div class="flex flex-col sm:flex-row gap-2">
                                 <input id="wagerKeywordInput" type="text" maxlength="25" value="${state.draftKeyword}"
@@ -2513,7 +2530,6 @@
                         topTag = `<span class="text-[10px] font-black">${oMeta.emoji} ${card.isGolden ? '⚡ ذهبي!' : ''}</span>`;
                     }
                 } else {
-                    // Unrevealed card: show key colors ONLY to Team Leaders (slot === 1)
                     if (isLeader) {
                         if (card.owner === 'bomb') {
                             cardStyle = 'bg-red-950/70 border-red-500 text-red-200';
@@ -2527,13 +2543,11 @@
                             topTag = `<span class="text-[9px] font-black">${oMeta.emoji} ${state.teamNames[card.owner]}</span>`;
                         }
                     } else if (state.peekCardId === card.id && viewerPlayer && viewerPlayer.team === state.peekCallerTeam) {
-                        // Secret Peek Sabotage reveal
                         cardStyle = 'bg-purple-900/70 border-purple-400 text-purple-100 animate-pulse';
                         topTag = `<span class="text-[9px] font-black text-purple-300">👁️ ${card.owner === 'bomb' ? '💣 قنبلة!' : card.owner === 'neutral' ? '▪️ محايد' : 'خصم'}</span>`;
                     }
                 }
 
-                // Voter badges on unrevealed cards
                 let votersHtml = '';
                 if (!card.revealed && state.phase === 'guessing') {
                     const voters = state.players.filter(p => state.cardVotes[p.id] === card.id);
@@ -2622,7 +2636,6 @@
                 document.getElementById('cardsGridContainer').innerHTML = buildCardsGridHtml(me);
             }
 
-            // Tactical Actions Bar (Sabotage + Foul)
             const tacticalBar = document.getElementById('tacticalActionsBar');
             if (tacticalBar && me && me.team) {
                 const myTeam = me.team;
@@ -2660,7 +2673,6 @@
                 `;
             }).join('');
 
-            // Calculate End-Game Awards
             let topWagerPlayer = null, maxW = 0;
             let topSniperPlayer = null, maxC = 0;
             let topSaboteur = null, maxS = 0;
