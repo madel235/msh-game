@@ -26,6 +26,8 @@
                         mshAmber: '#FF9E2C',
                         teamA: '#FF6B00',
                         teamB: '#F4F4F5',
+                        teamC: '#0EA5E9',
+                        teamD: '#10B981',
                         neutralCard: '#24242B',
                         bombRed: '#EF4444'
                     }
@@ -90,6 +92,14 @@
         }
         .bomb-screen-shake {
             animation: bombScreenShake 0.45s ease-in-out;
+        }
+        @keyframes urgentEdgePulse {
+            0%, 100% { box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.35), 0 0 18px rgba(239, 68, 68, 0.25); }
+            50% { box-shadow: inset 0 0 24px rgba(239, 68, 68, 0.75), 0 0 32px rgba(255, 107, 0, 0.55); }
+        }
+        .urgent-pulse-frame {
+            animation: urgentEdgePulse 0.75s infinite ease-in-out;
+            border-color: #EF4444 !important;
         }
         .bomb-card-bg {
             background: repeating-linear-gradient(
@@ -217,6 +227,10 @@
                     <button id="btnToggleSound" onclick="toggleSound()" class="w-8 h-8 rounded-xl bg-elevated hover:bg-surfaceBtn border border-white/10 text-xs flex items-center justify-center" title="تشغيل/كتم الصوت">
                         🔊
                     </button>
+                    <button onclick="openHistoryModal()" class="px-2.5 h-8 rounded-xl bg-elevated hover:bg-surfaceBtn border border-white/15 text-[11px] font-black text-zinc-200 flex items-center justify-center gap-1" title="سجل الأدوار والفضايح">
+                        <span>📊</span>
+                        <span class="hidden sm:inline">السجل</span>
+                    </button>
                     <button onclick="openRulesModal()" class="px-2.5 h-8 rounded-xl bg-elevated hover:bg-surfaceBtn border border-mshOrange/40 text-[11px] font-black text-mshAmber flex items-center justify-center gap-1" title="القوانين وطريقة اللعب">
                         <span>📖</span>
                         <span class="hidden sm:inline">القوانين</span>
@@ -322,14 +336,14 @@
             <div class="overflow-y-auto space-y-3.5 py-3 pl-1 text-xs text-zinc-200 leading-relaxed">
                 <!-- 1. الفكرة وتقسيم الفرق -->
                 <div class="rounded-2xl bg-elevated/90 border border-white/10 p-3 space-y-1.5">
-                    <h4 class="text-xs font-black text-mshOrange">1️⃣ فكرة اللعبة وتقسيم الفرق (4 إلى 8 لاعبين)</h4>
+                    <h4 class="text-xs font-black text-mshOrange">1️⃣ فكرة اللعبة وتقسيم الفرق (2 أو 3 أو 4 فرق)</h4>
                     <p class="text-[11px] text-zinc-300">
-                        تحدي بين فريقين: <strong>الفريق البرتقالي 🟠</strong> و<strong>الفريق البلاتيني ⚪</strong> (من 2 ضد 2 حتى 4 ضد 4). في كل دور بتنزل شبكة جديدة من <strong>16 كارت</strong> مقسمة سراً:
+                        صاحب الروم بيختار اللعب بـ <strong>2 فرق</strong> أو <strong>3 فرق</strong> أو <strong>4 فرق</strong> (من 4 إلى 16 لاعب)، وفي كل دور بتنزل شبكة من <strong>16 كارت</strong>:
                     </p>
-                    <div class="grid grid-cols-3 gap-1.5 pt-1 text-center text-[10px] font-black">
-                        <div class="p-1.5 rounded-xl bg-mshOrange/15 border border-mshOrange/40 text-mshAmber">🟠 6 كروت للبرتقالي</div>
-                        <div class="p-1.5 rounded-xl bg-white/10 border border-white/25 text-white">⚪ 6 كروت للبلاتيني</div>
-                        <div class="p-1.5 rounded-xl bg-bombRed/15 border border-bombRed/40 text-bombRed">💣 4 فخاخ (قنابل ومحايد)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-1 text-center text-[10px] font-black">
+                        <div class="p-1.5 rounded-xl bg-mshOrange/15 border border-mshOrange/40 text-mshAmber">2 فرق: 6 + 6 + 4 فخاخ</div>
+                        <div class="p-1.5 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300">3 فرق: 4×3 + 2💣 + 2▪️</div>
+                        <div class="p-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">4 فرق: 4×4 (16 كارت فرق)</div>
                     </div>
                 </div>
 
@@ -346,24 +360,26 @@
                 <div class="rounded-2xl bg-elevated/90 border border-white/10 p-3 space-y-1.5">
                     <h4 class="text-xs font-black text-mshOrange">3️⃣ طريقة اللعب خطوة بخطوة (الدور رايح جاي)</h4>
                     <ul class="space-y-1.5 text-[11px] text-zinc-300 list-disc pr-4">
-                        <li><strong>مرحلة الرهان:</strong> الواصف بيكتب <strong>كلمة مفتاحية واحدة فقط</strong> (ممنوع جمل أو نطق كلمة من الشبكة) ويراهن على عدد الكروت اللي فريقه هيجيبها بالكلمة دي (من 1 إلى 6).</li>
-                        <li><strong>مرحلة التخمين (نظام الدبل كليك 👆👆):</strong> المخمّنين بيتناقشوا؛ <strong>أول ضغطة</strong> بتعمل ترشيح وتكبير للكارت باسم اللاعب عشان الفريق يتفق، و<strong>تاني ضغطة</strong> بتفتح الكارت رسمياً.</li>
-                        <li><strong>تجدد اللوحة كل دور:</strong> بعد انتهاء كل دور (سواء كسبتوا الرهان أو خسرتوه)، الدور بيروح للفريق التاني وبتنزل <strong>16 كارت جديد تماماً</strong> لمنع استغلال التلميحات السابقة!</li>
+                        <li><strong>مرحلة الرهان:</strong> الواصف يقدر يكتب الكلمة المفتاحية أو <strong>يقولها صوت في المكالمة مباشرة</strong> ويحدد عدد الكروت اللي بيراهن عليها (من 1 إلى 6). ممنوع نطق أي كلمة موجودة في الشبكة.</li>
+                        <li><strong>مرحلة التصويت الجماعي 🗳️:</strong> كل المخمّنين في الفريق لازم يصوّتوا! يظهر اسم كل لاعب فوق الكارت اللي اختاره، وأول ما <strong>كل المخمّنين يتفقوا على نفس الكارت</strong> بيتفتح فوراً!</li>
+                        <li><strong>⚡ كارت الحظ الذهبي السري:</strong> في كل لوحة كروت، فيه كارت ذهبي مخفي حتى عن الواصف نفسه؛ لو الفريق كشفه ضمن الرهان بيتفاجئوا بـ <strong>+2 نقطة بونص حظ</strong>!</li>
+                        <li><strong>تجدد اللوحة كل دور:</strong> بعد انتهاء كل دور، الدور بيروح للفريق التاني وبتنزل <strong>16 كارت جديد تماماً</strong>.</li>
                     </ul>
                 </div>
 
                 <!-- 4. جدول النقاط والرهان -->
                 <div class="rounded-2xl bg-elevated/90 border border-mshOrange/30 p-3 space-y-2">
-                    <h4 class="text-xs font-black text-mshAmber">4️⃣ جدول النقاط (الرهان كله أو لا شيء!)</h4>
+                    <h4 class="text-xs font-black text-mshAmber">4️⃣ جدول النقاط وجولة الدبل 🔥</h4>
                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center">
                         <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">1 كارت</div><div class="text-xs font-black text-mshOrange">+1 نقطة</div></div>
                         <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">2 كارت</div><div class="text-xs font-black text-mshOrange">+3 نقاط</div></div>
                         <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">3 كروت</div><div class="text-xs font-black text-mshOrange">+5 نقاط</div></div>
-                        <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">4 كروت</div><div class="text-xs font-black text-mshOrange">+7 نقاط</div></div>
+                        <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">4 كروت</div><div class="text-xs font-black text-mshOrange">+7ن (أو +10ن بـ3/4 فرق)</div></div>
                         <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">5 كروت</div><div class="text-xs font-black text-mshOrange">+9 نقاط</div></div>
-                        <div class="p-1.5 rounded-xl bg-pitch border border-mshOrange/50"><div class="text-[10px] text-zinc-400">6 كروت</div><div class="text-xs font-black text-mshAmber">+10 نقاط</div></div>
+                        <div class="p-1.5 rounded-xl bg-pitch border border-mshAmber/70"><div class="text-[10px] text-mshAmber font-bold">6 كروت 🎯</div><div class="text-xs font-black text-mshAmber">+15 نقطة</div></div>
                     </div>
                     <p class="text-[11px] text-zinc-300">
+                        • <strong>🔥 جولة الدبل (×2):</strong> كل 3 جولات (الجولة 3، 6، 9...) بتكون جولة دبل وتتضاعف فيها كل نقاط الرهان وبونص الكارت الذهبي <strong>×2</strong>!<br>
                         • لازم تجيبوا <strong>كل الكروت اللي راهنتوا عليها بالكامل</strong> عشان تاخدوا النقط. لو الوقت خلص قبل ما تكملوا، أو فتحتوا كارت محايد أو كارت الخصم، الرهان بيضيع (<strong>0 نقاط</strong>) وينتقل الدور.<br>
                         • <strong>شرط الفوز:</strong> أول فريق يوصل للسكور اللي حدده صاحب الروم (<strong>10 / 15 / 20 نقطة</strong> أو مفتوح) بيكسب الجيم!
                     </p>
@@ -398,6 +414,28 @@
             <div class="pt-2.5 border-t border-white/10 shrink-0">
                 <button onclick="closeRulesModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-l from-mshOrange to-mshOrangeDeep hover:brightness-110 text-white text-xs font-black shadow-lg transition">
                     ✅ فهمت كل القوانين، يلا نلعب!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Round History & Scandals Modal -->
+    <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="saas-panel border border-mshOrange/50 rounded-3xl max-w-lg w-full p-4 sm:p-5 flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📊</span>
+                    <div>
+                        <h3 class="text-base font-black text-mshAmber">سجل الأدوار والفضايح</h3>
+                        <p class="text-[10px] text-zinc-400 font-bold">توثيق كامل لكل رهان ناجح وكل قنبلة اتفتحت في الجيم!</p>
+                    </div>
+                </div>
+                <button onclick="closeHistoryModal()" class="w-8 h-8 rounded-full bg-surfaceBtn hover:bg-white/15 text-zinc-200 font-black transition">✕</button>
+            </div>
+            <div id="historyModalBody" class="overflow-y-auto space-y-2 py-3 pl-1 text-xs"></div>
+            <div class="pt-2.5 border-t border-white/10 shrink-0">
+                <button onclick="closeHistoryModal()" class="w-full py-2.5 rounded-xl bg-surfaceBtn hover:bg-white/10 text-white text-xs font-black transition">
+                    إغلاق السجل
                 </button>
             </div>
         </div>
@@ -580,7 +618,49 @@
             },
             victory() {
                 [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.24, 0.1, i * 0.11));
+            },
+            sbSweet() {
+                [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 'triangle', 0.14, 0.09, i * 0.055));
+            },
+            sbDisaster() {
+                this.tone(311, 'sawtooth', 0.2, 0.09, 0);
+                this.tone(277, 'sawtooth', 0.2, 0.09, 0.16);
+                this.tone(233, 'sawtooth', 0.35, 0.1, 0.32);
+            },
+            sbFire() {
+                [440, 554, 659, 880, 1108].forEach((f, i) => this.tone(f, 'square', 0.1, 0.06, i * 0.045));
+            },
+            sbLaugh() {
+                [600, 520, 620, 500, 640, 480].forEach((f, i) => this.tone(f, 'sine', 0.08, 0.09, i * 0.07));
             }
+        };
+
+        window.toggleSound = function() {
+            SoundFX.enabled = !SoundFX.enabled;
+            const btn = document.getElementById('btnToggleSound');
+            if (btn) btn.textContent = SoundFX.enabled ? '🔊' : '🔇';
+            if (SoundFX.enabled) SoundFX.click();
+        };
+
+        const SOUNDBOARD_ITEMS = [
+            { id: 'sweet',    label: '👏 جامد!',    toast: '👏 تحفيل: إيه الحلاوة دي!', play: () => SoundFX.sbSweet() },
+            { id: 'disaster', label: '😱 يا نيلة!', toast: '😱 تحفيل: يا دي النيلة السودة!', play: () => SoundFX.sbDisaster() },
+            { id: 'fire',     label: '🔥 ولّعت!',    toast: '🔥 تحفيل: الجيم ولّع نار!', play: () => SoundFX.sbFire() },
+            { id: 'laugh',    label: '😂 ههههه',     toast: '😂 تحفيل: ضحك هستيري في الغرفة!', play: () => SoundFX.sbLaugh() }
+        ];
+        let lastPlayedSoundTs = 0;
+
+        window.triggerSoundboard = function(sbId, playerId) {
+            const item = SOUNDBOARD_ITEMS.find(s => s.id === sbId);
+            if (!item) return;
+            const sender = state.players.find(p => p.id === playerId)?.name || 'لاعب';
+            const now = Date.now();
+            if (now - lastPlayedSoundTs < 1200) return;
+            lastPlayedSoundTs = now;
+            item.play();
+            showToast(`📢 (${sender}): ${item.toast}`, 'border-mshAmber');
+            state.soundEvent = { id: sbId, sender, ts: now };
+            syncOnlineState();
         };
 
         window.toggleSound = function() {
@@ -933,51 +1013,39 @@
             customSquadRaw: '',
             mixCustomSquad: true,
             usedCardTitles: [],
-            nominatedCardId: null,
-            nominatedByPlayerId: null,
+            cardVotes: {},               // { [playerId]: cardId }
+            goldenCardId: null,
+            autoRotateLeader: false,
             pendingFoul: null,           // { callerTeam, targetTeam }
             playerStats: {},
+            turnHistory: [],
+            soundEvent: null,
             status: 'lobby',             // 'lobby' | 'playing' | 'victory'
-            victoryReason: '',
-            winnerTeam: null,
-            teamNames: { A: 'الفريق البرتقالي', B: 'الفريق البلاتيني' },
-            players: [
-                { id: 0, name: 'يوسف', isHost: true,  team: 'A', slot: 1 },
-                { id: 1, name: 'عمر',  isHost: false, team: 'A', slot: 2 },
-                { id: 2, name: 'مريم', isHost: false, team: 'B', slot: 1 },
-                { id: 3, name: 'نور',  isHost: false, team: 'B', slot: 2 }
-            ],
-            scores: { A: 0, B: 0 },
-            sabotageUsed: { A: false, B: false },
-            roundNumber: 1,
-            turnsInRound: 0,
-            activeTeam: 'A',
-            phase: 'wagering',           // 'wagering' | 'guessing' | 'turnTransition'
-            pendingWager: null,
-            pendingClueWord: '',
-            confirmedWager: null,
-            confirmedClueWord: '',
-            guessesMadeInTurn: 0,
-            grid: [],
-            displayOrder: Array.from({ length: 16 }, (_, i) => i),
-            lastRevealedCardId: null,
-            activeSabotageEffect: null,
-            sabotageEndTime: 0,
-            sabotageSecondsLeft: 0,
-            sabotageTimerInterval: null,
-            peekCardId: null,
-            peekCallerTeam: null,
-            sabotageModalCallerTeam: null,
-            foulModalCallerTeam: null,
-            liveLog: 'أهلاً بكم في MSH! أول مايك 🎙️👑 في كل فريق هو التيم ليدر — وصاحب الروم ⭐ يضبط الإعدادات ويبدأ الجيم!'
-        };
+// ... existing code ... -->
+        const WAGER_POINTS_MAP = { 1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 15 };
 
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        function isDoubleRound() {
+            return state.roundNumber > 0 && state.roundNumber % 3 === 0;
+        }
+
+        function getWagerReward(wager) {
+            const base = WAGER_POINTS_MAP[wager] || 1;
+            return isDoubleRound() ? base * 2 : base;
+        }
+
+        function recordTurnHistory(entry) {
+            if (!state.turnHistory) state.turnHistory = [];
+            state.turnHistory.unshift({
+                round: state.roundNumber,
+                isDouble: isDoubleRound(),
+                team: state.activeTeam,
+                teamName: state.teamNames[state.activeTeam],
+                leaderName: state.players.find(p => p.team === state.activeTeam && p.slot === 1)?.name || 'الواصف',
+                clue: state.confirmedClueWord || '🎙️ تلميح صوتي',
+                wager: state.confirmedWager || 0,
+                ...entry
+            });
+            if (state.turnHistory.length > 40) state.turnHistory.length = 40;
         }
 
         function shuffleArray(arr) {
@@ -1119,10 +1187,296 @@
                 customSquadRaw: state.customSquadRaw,
                 mixCustomSquad: state.mixCustomSquad,
                 usedCardTitles: state.usedCardTitles,
-                nominatedCardId: state.nominatedCardId,
-                nominatedByPlayerId: state.nominatedByPlayerId,
+                cardVotes: state.cardVotes,
+                goldenCardId: state.goldenCardId,
+                autoRotateLeader: state.autoRotateLeader,
                 pendingFoul: state.pendingFoul,
                 playerStats: state.playerStats,
+                turnHistory: state.turnHistory,
+                soundEvent: state.soundEvent,
+                status: state.status,
+// ... existing code ... -->
+                    autoRotateLeader: Boolean(d.autoRotateLeader),
+                    pendingFoul: d.pendingFoul ?? null,
+                    playerStats: d.playerStats || {},
+                    turnHistory: d.turnHistory || [],
+                    soundEvent: d.soundEvent ?? null,
+                    status: d.status || 'lobby',
+// ... existing code ... -->
+                const me = state.players.find(p => p.uid === MY_DEVICE_ID);
+                if (me) state.focusedPlayerId = me.id;
+
+                if (state.soundEvent && state.soundEvent.ts && state.soundEvent.ts > lastPlayedSoundTs && (Date.now() - state.soundEvent.ts) < 5000) {
+                    lastPlayedSoundTs = state.soundEvent.ts;
+                    const item = SOUNDBOARD_ITEMS.find(s => s.id === state.soundEvent.id);
+                    if (item) {
+                        item.play();
+                        showToast(`📢 (${state.soundEvent.sender}): ${item.toast}`, 'border-mshAmber');
+                    }
+                }
+
+                if (state.turnTimeLimit > 0 && state.turnDeadline > Date.now() && state.status === 'playing' && state.phase !== 'turnTransition') {
+// ... existing code ... -->
+            state.status = 'lobby';
+            state.usedCardTitles = [];
+            state.playerStats = {};
+            state.turnHistory = [];
+            state.soundEvent = null;
+            state.teamNames = { A: 'الفريق البرتقالي', B: 'الفريق البلاتيني' };
+// ... existing code ... -->
+        window.openRulesModal = function() {
+            SoundFX.click();
+            document.getElementById('rulesModal').classList.remove('hidden');
+        };
+        window.closeRulesModal = function() {
+            SoundFX.click();
+            document.getElementById('rulesModal').classList.add('hidden');
+        };
+
+        window.openHistoryModal = function() {
+            SoundFX.click();
+            const body = document.getElementById('historyModalBody');
+            if (body) {
+                const list = state.turnHistory || [];
+                if (list.length === 0) {
+                    body.innerHTML = `<div class="text-center py-8 text-zinc-400 font-bold">لسه مفيش أدوار اتلعبت في الجيم ده!</div>`;
+                } else {
+                    body.innerHTML = list.map((h, idx) => {
+                        const meta = TEAM_META[h.team] || TEAM_META.A;
+                        const ptsColor = h.points > 0 ? 'text-emerald-400' : (h.points < 0 ? 'text-bombRed' : 'text-zinc-400');
+                        const ptsLabel = h.points > 0 ? `+${h.points}ن` : `${h.points}ن`;
+                        return `
+                            <div class="rounded-2xl bg-elevated/90 border border-white/10 p-2.5 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${meta.badgeClass}">${meta.icon} ${escapeHtml(h.teamName)}</span>
+                                        <span class="text-[10px] text-zinc-400 font-bold">جولة ${h.round} ${h.isDouble ? '🔥×2' : ''}</span>
+                                    </div>
+                                    <span class="text-xs font-black ${ptsColor}">${ptsLabel}</span>
+                                </div>
+                                <div class="text-[11px] text-zinc-200 font-bold">
+                                    🎙️ ${escapeHtml(h.leaderName)} • الكلمة: <span class="text-mshAmber">«${escapeHtml(h.clue)}»</span> • الرهان: ${h.wager}
+                                </div>
+                                <div class="text-[10px] text-zinc-400">${escapeHtml(h.summary)}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+            document.getElementById('historyModal').classList.remove('hidden');
+        };
+        window.closeHistoryModal = function() {
+            SoundFX.click();
+            document.getElementById('historyModal').classList.add('hidden');
+        };
+
+        // ====================================================================
+        // D. GAME STATE & CORE HELPERS (2, 3, OR 4 TEAMS SUPPORT)
+        // ====================================================================
+        const ALL_TEAM_KEYS = ['A', 'B', 'C', 'D'];
+        const TEAM_META = {
+            A: {
+                key: 'A',
+                defaultName: 'الفريق البرتقالي',
+                icon: '🟠',
+                borderClass: 'border-teamA/45',
+                headerBg: 'bg-teamA/15 border-teamA/30',
+                titleClass: 'text-mshOrange',
+                badgeClass: 'bg-mshOrange/20 text-mshAmber border border-mshOrange/40',
+                secretClass: 'border-teamA/90 bg-teamA/20',
+                revealedClass: 'border-teamA bg-gradient-to-br from-mshOrange to-mshOrangeDeep',
+                revealedGoldenClass: 'border-mshAmber bg-gradient-to-br from-mshOrange to-mshOrangeDeep ring-2 ring-mshAmber',
+                revealedTextClass: 'text-white',
+                chipBg: 'bg-black/75 text-white',
+                scoreCardBorder: 'border-teamA bg-teamA/10',
+                scoreText: 'text-mshOrange'
+            },
+            B: {
+                key: 'B',
+                defaultName: 'الفريق البلاتيني',
+                icon: '⚪',
+                borderClass: 'border-white/30',
+                headerBg: 'bg-white/10 border-white/20',
+                titleClass: 'text-white',
+                badgeClass: 'bg-white/15 text-white border border-white/30',
+                secretClass: 'border-teamB/85 bg-teamB/15',
+                revealedClass: 'border-white bg-teamB',
+                revealedGoldenClass: 'border-mshAmber bg-teamB ring-2 ring-mshAmber',
+                revealedTextClass: 'text-pitch',
+                chipBg: 'bg-pitch text-white',
+                scoreCardBorder: 'border-white bg-white/10',
+                scoreText: 'text-white'
+            },
+            C: {
+                key: 'C',
+                defaultName: 'الفريق السماوي',
+                icon: '🔵',
+                borderClass: 'border-sky-400/45',
+                headerBg: 'bg-sky-500/15 border-sky-400/30',
+                titleClass: 'text-sky-400',
+                badgeClass: 'bg-sky-500/20 text-sky-300 border border-sky-400/40',
+                secretClass: 'border-sky-400/90 bg-sky-500/20',
+                revealedClass: 'border-sky-300 bg-gradient-to-br from-sky-500 to-blue-700',
+                revealedGoldenClass: 'border-mshAmber bg-gradient-to-br from-sky-500 to-blue-700 ring-2 ring-mshAmber',
+                revealedTextClass: 'text-white',
+                chipBg: 'bg-black/75 text-white',
+                scoreCardBorder: 'border-sky-400 bg-sky-500/10',
+                scoreText: 'text-sky-400'
+            },
+            D: {
+                key: 'D',
+                defaultName: 'الفريق الأخضر',
+                icon: '🟢',
+                borderClass: 'border-emerald-400/45',
+                headerBg: 'bg-emerald-500/15 border-emerald-400/30',
+                titleClass: 'text-emerald-400',
+                badgeClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40',
+                secretClass: 'border-emerald-400/90 bg-emerald-500/20',
+                revealedClass: 'border-emerald-300 bg-gradient-to-br from-emerald-500 to-teal-700',
+                revealedGoldenClass: 'border-mshAmber bg-gradient-to-br from-emerald-500 to-teal-700 ring-2 ring-mshAmber',
+                revealedTextClass: 'text-white',
+                chipBg: 'bg-black/75 text-white',
+                scoreCardBorder: 'border-emerald-400 bg-emerald-500/10',
+                scoreText: 'text-emerald-400'
+            }
+        };
+
+        const EGYPTIAN_NAMES = ['يوسف', 'عمر', 'مريم', 'نور', 'كريم', 'سارة', 'أحمد', 'دينا', 'طارق', 'ليلى', 'زياد', 'فرح', 'مصطفى', 'هنا', 'حسن', 'ريم'];
+        const SESSION_STORAGE_KEY = 'msh_session';
+        let turnTransitionTimeout = null;
+        let toastTimeout = null;
+        let turnClockInterval = null;
+
+        let state = {
+            appMode: 'sandbox',          // 'sandbox' | 'online'
+            viewMode: 'single',          // 'single' | 'grid'
+            focusedPlayerId: 0,
+            roomCode: 'MSH1',
+            teamCount: 2,                // 2, 3, or 4 teams
+            selectedCategories: CATEGORIES_META.map(c => c.id),
+            bombCount: 2,                // 1..4 bombs (for 2 teams; fixed 2 for 3 teams; 0 for 4 teams)
+            targetScore: 15,             // 10, 15, 20, or 0 (open)
+            turnTimeLimit: 0,            // 0 = open, or 20, 30, 45, 60 seconds
+            turnTimeLeft: 0,
+            turnDeadline: 0,
+            customSquadRaw: '',
+            mixCustomSquad: true,
+            usedCardTitles: [],
+            cardVotes: {},               // { [playerId]: cardId }
+            goldenCardId: null,
+            autoRotateLeader: false,
+            pendingFoul: null,           // { callerTeam, targetTeam }
+            playerStats: {},
+            turnHistory: [],
+            soundEvent: null,
+            status: 'lobby',             // 'lobby' | 'playing' | 'victory'
+            victoryReason: '',
+            winnerTeam: null,
+            teamNames: {
+                A: 'الفريق البرتقالي',
+                B: 'الفريق البلاتيني',
+                C: 'الفريق السماوي',
+                D: 'الفريق الأخضر'
+            },
+            players: [],
+            scores: { A: 0, B: 0, C: 0, D: 0 },
+            sabotageUsed: { A: false, B: false, C: false, D: false },
+            roundNumber: 1,
+            turnsInRound: 0,
+            activeTeam: 'A',
+            phase: 'wagering',           // 'wagering' | 'guessing' | 'turnTransition'
+            pendingWager: null,
+            pendingClueWord: '',
+            confirmedWager: null,
+            confirmedClueWord: '',
+            guessesMadeInTurn: 0,
+            grid: [],
+            displayOrder: Array.from({ length: 16 }, (_, i) => i),
+            lastRevealedCardId: null,
+            activeSabotageEffect: null,
+            sabotageEndTime: 0,
+            sabotageSecondsLeft: 0,
+            sabotageTimerInterval: null,
+            peekCardId: null,
+            peekCallerTeam: null,
+            foulModalCallerTeam: null,
+            liveLog: 'أهلاً بكم في MSH! اختاروا عدد الفرق وجهزوا المايكات.'
+        };
+
+        function getActiveTeamsList() {
+            const count = [2, 3, 4].includes(state.teamCount) ? state.teamCount : 2;
+            return ALL_TEAM_KEYS.slice(0, count);
+        }
+
+        function getMaxWagerForMode() {
+            return getActiveTeamsList().length === 2 ? 6 : 4;
+        }
+
+        function getNextTeamKey(currentTeam) {
+            const list = getActiveTeamsList();
+            const idx = list.indexOf(currentTeam);
+            return list[(idx + 1) % list.length];
+        }
+
+        const WAGER_POINTS_MAP_2 = { 1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 15 };
+        const WAGER_POINTS_MAP_MULTI = { 1: 1, 2: 3, 3: 5, 4: 10 };
+
+        function isDoubleRound() {
+            return state.roundNumber > 0 && state.roundNumber % 3 === 0;
+        }
+
+        function getWagerReward(wager) {
+            const map = getActiveTeamsList().length === 2 ? WAGER_POINTS_MAP_2 : WAGER_POINTS_MAP_MULTI;
+            const base = map[wager] || 1;
+            return isDoubleRound() ? base * 2 : base;
+        }
+
+        function recordTurnHistory(entry) {
+            if (!state.turnHistory) state.turnHistory = [];
+            state.turnHistory.unshift({
+                round: state.roundNumber,
+                isDouble: isDoubleRound(),
+                team: state.activeTeam,
+                teamName: state.teamNames[state.activeTeam] || TEAM_META[state.activeTeam]?.defaultName,
+                leaderName: state.players.find(p => p.team === state.activeTeam && p.slot === 1)?.name || 'الواصف',
+                clue: state.confirmedClueWord || '🎙️ تلميح صوتي',
+                wager: state.confirmedWager || 0,
+                ...entry
+            });
+            if (state.turnHistory.length > 40) state.turnHistory.length = 40;
+        }
+
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+// ... existing code ... -->
+        // ====================================================================
+        // E. ONLINE SYNC (FIREBASE REALTIME DATABASE)
+        // ====================================================================
+        function serializeSyncState() {
+            return {
+                roomCode: state.roomCode,
+                teamCount: state.teamCount,
+                selectedCategories: state.selectedCategories,
+                bombCount: state.bombCount,
+                targetScore: state.targetScore,
+                turnTimeLimit: state.turnTimeLimit,
+                turnDeadline: state.turnDeadline,
+                customSquadRaw: state.customSquadRaw,
+                mixCustomSquad: state.mixCustomSquad,
+                usedCardTitles: state.usedCardTitles,
+                cardVotes: state.cardVotes,
+                goldenCardId: state.goldenCardId,
+                autoRotateLeader: state.autoRotateLeader,
+                pendingFoul: state.pendingFoul,
+                playerStats: state.playerStats,
+                turnHistory: state.turnHistory,
+                soundEvent: state.soundEvent,
                 status: state.status,
                 victoryReason: state.victoryReason,
                 winnerTeam: state.winnerTeam,
@@ -1178,6 +1532,7 @@
                 const d = snap.val();
                 Object.assign(state, {
                     roomCode: d.roomCode || code,
+                    teamCount: [2, 3, 4].includes(d.teamCount) ? d.teamCount : 2,
                     selectedCategories: d.selectedCategories || CATEGORIES_META.map(c => c.id),
                     bombCount: d.bombCount ?? 2,
                     targetScore: d.targetScore ?? 15,
@@ -1186,17 +1541,20 @@
                     customSquadRaw: d.customSquadRaw || '',
                     mixCustomSquad: d.mixCustomSquad ?? true,
                     usedCardTitles: d.usedCardTitles || [],
-                    nominatedCardId: d.nominatedCardId ?? null,
-                    nominatedByPlayerId: d.nominatedByPlayerId ?? null,
+                    cardVotes: d.cardVotes || {},
+                    goldenCardId: d.goldenCardId ?? null,
+                    autoRotateLeader: Boolean(d.autoRotateLeader),
                     pendingFoul: d.pendingFoul ?? null,
                     playerStats: d.playerStats || {},
+                    turnHistory: d.turnHistory || [],
+                    soundEvent: d.soundEvent ?? null,
                     status: d.status || 'lobby',
                     victoryReason: d.victoryReason || '',
                     winnerTeam: d.winnerTeam ?? null,
-                    teamNames: d.teamNames || { A: 'الفريق البرتقالي', B: 'الفريق البلاتيني' },
+                    teamNames: Object.assign({ A: 'الفريق البرتقالي', B: 'الفريق البلاتيني', C: 'الفريق السماوي', D: 'الفريق الأخضر' }, d.teamNames || {}),
                     players: d.players || [],
-                    scores: d.scores || { A: 0, B: 0 },
-                    sabotageUsed: d.sabotageUsed || { A: false, B: false },
+                    scores: Object.assign({ A: 0, B: 0, C: 0, D: 0 }, d.scores || {}),
+                    sabotageUsed: Object.assign({ A: false, B: false, C: false, D: false }, d.sabotageUsed || {}),
                     roundNumber: d.roundNumber || 1,
                     turnsInRound: d.turnsInRound || 0,
                     activeTeam: d.activeTeam || 'A',
@@ -1218,6 +1576,15 @@
 
                 const me = state.players.find(p => p.uid === MY_DEVICE_ID);
                 if (me) state.focusedPlayerId = me.id;
+
+                if (state.soundEvent && state.soundEvent.ts && state.soundEvent.ts > lastPlayedSoundTs && (Date.now() - state.soundEvent.ts) < 5000) {
+                    lastPlayedSoundTs = state.soundEvent.ts;
+                    const item = SOUNDBOARD_ITEMS.find(s => s.id === state.soundEvent.id);
+                    if (item) {
+                        item.play();
+                        showToast(`📢 (${state.soundEvent.sender}): ${item.toast}`, 'border-mshAmber');
+                    }
+                }
 
                 if (state.turnTimeLimit > 0 && state.turnDeadline > Date.now() && state.status === 'playing' && state.phase !== 'turnTransition') {
                     if (!turnClockInterval) startTurnClock(true);
@@ -1279,15 +1646,18 @@
             state.appMode = 'online';
             state.viewMode = 'single';
             state.roomCode = code;
+            state.teamCount = 2;
             state.bombCount = 2;
             state.status = 'lobby';
             state.usedCardTitles = [];
             state.playerStats = {};
-            state.teamNames = { A: 'الفريق البرتقالي', B: 'الفريق البلاتيني' };
+            state.turnHistory = [];
+            state.soundEvent = null;
+            state.teamNames = { A: 'الفريق البرتقالي', B: 'الفريق البلاتيني', C: 'الفريق السماوي', D: 'الفريق الأخضر' };
             state.players = [{ id: 0, uid: MY_DEVICE_ID, name, isHost: true, team: 'A', slot: 1 }];
             state.focusedPlayerId = 0;
-            state.scores = { A: 0, B: 0 };
-            state.sabotageUsed = { A: false, B: false };
+            state.scores = { A: 0, B: 0, C: 0, D: 0 };
+            state.sabotageUsed = { A: false, B: false, C: false, D: false };
             state.liveLog = `🌐 تم إنشاء غرفة MSH بكود (${code}) — ابعت رابط الدعوة لأصحابك!`;
 
             saveLocalSession();
@@ -1318,21 +1688,28 @@
                 }
                 const data = snap.val();
                 const players = data.players || [];
+                const activeTeams = ALL_TEAM_KEYS.slice(0, [2, 3, 4].includes(data.teamCount) ? data.teamCount : 2);
+                const maxRoomPlayers = activeTeams.length * 4;
                 let me = players.find(p => p.uid === MY_DEVICE_ID);
                 if (me) {
                     me.name = name;
                 } else {
-                    if (players.length >= 8) {
-                        if (!autoSilent) showToast('🚫 الغرفة مكتملة (8/8)!', 'border-bombRed');
+                    if (players.length >= maxRoomPlayers) {
+                        if (!autoSilent) showToast(`🚫 الغرفة مكتملة (${maxRoomPlayers}/${maxRoomPlayers})!`, 'border-bombRed');
                         return false;
                     }
-                    const countA = players.filter(p => p.team === 'A').length;
-                    const countB = players.filter(p => p.team === 'B').length;
-                    let team = null, slot = null;
-                    if (countA <= countB && countA < 4) { team = 'A'; slot = countA + 1; }
-                    else if (countB < 4) { team = 'B'; slot = countB + 1; }
+                    let chosenTeam = null, chosenSlot = null;
+                    let minCount = 5;
+                    activeTeams.forEach(tKey => {
+                        const cnt = players.filter(p => p.team === tKey).length;
+                        if (cnt < 4 && cnt < minCount) {
+                            minCount = cnt;
+                            chosenTeam = tKey;
+                            chosenSlot = cnt + 1;
+                        }
+                    });
                     const nextId = players.reduce((max, p) => Math.max(max, p.id), -1) + 1;
-                    me = { id: nextId, uid: MY_DEVICE_ID, name, isHost: false, team, slot };
+                    me = { id: nextId, uid: MY_DEVICE_ID, name, isHost: false, team: chosenTeam, slot: chosenSlot };
                     players.push(me);
                 }
 
@@ -1355,98 +1732,52 @@
                 return false;
             }
         };
-
-        (async function bootstrapSessionAndUrl() {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                const urlRoom = (params.get('room') || '').trim().toUpperCase();
-                const savedRaw = localStorage.getItem(SESSION_STORAGE_KEY);
-                const saved = savedRaw ? JSON.parse(savedRaw) : null;
-
-                if (urlRoom) {
-                    document.getElementById('onlineJoinCode').value = urlRoom.slice(0, 4);
-                    if (saved && saved.playerName) {
-                        document.getElementById('onlinePlayerName').value = saved.playerName;
-                    }
-                    showToast(`🔗 جاهز لدخول غرفة (${urlRoom.slice(0, 4)}) — اكتب اسمك واضغط دخول!`, 'border-mshOrange');
-                } else if (saved && saved.roomCode && saved.playerName) {
-                    document.getElementById('onlinePlayerName').value = saved.playerName;
-                    document.getElementById('onlineJoinCode').value = saved.roomCode;
-                    await window.joinOnlineRoom(true);
-                }
-            } catch (e) {}
-        })();
-
-        window.enterSandboxMode = function() {
-            SoundFX.click();
-            clearLocalSession();
-            detachRoomListener();
-            state.appMode = 'sandbox';
-            state.roomCode = 'MSH1';
-            applyPreset(2);
-            showGameShell('sandbox');
-        };
-
-        window.exitToLanding = function() {
+// ... existing code ... -->
+        window.applyPreset = function(perTeam, teamsNum = null) {
             SoundFX.click();
             clearAllTimers();
-            clearLocalSession();
-            detachRoomListener();
-            document.getElementById('gameShell').classList.add('hidden');
-            document.getElementById('landingScreen').classList.remove('hidden');
-        };
-
-        window.copyInviteLink = function() {
-            SoundFX.click();
-            try {
-                const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-                copyTextFallback(inviteUrl);
-                showToast(`🔗 تم نسخ رابط الدعوة المباشر لغرفة (${state.roomCode})!`, 'border-mshOrange');
-            } catch (e) {
-                copyTextFallback(state.roomCode);
-                showToast(`📋 تم نسخ كود الغرفة (${state.roomCode})!`, 'border-mshOrange');
-            }
-        };
-
-        window.openRulesModal = function() {
-            SoundFX.click();
-            document.getElementById('rulesModal').classList.remove('hidden');
-        };
-        window.closeRulesModal = function() {
-            SoundFX.click();
-            document.getElementById('rulesModal').classList.add('hidden');
-        };
-
-        window.applyPreset = function(perTeam) {
-            SoundFX.click();
-            clearAllTimers();
+            if (teamsNum) state.teamCount = teamsNum;
+            const activeTeams = getActiveTeamsList();
             state.status = 'lobby';
-            state.teamNames = { A: 'الفريق البرتقالي', B: 'الفريق البلاتيني' };
+            state.teamNames = { A: 'الفريق البرتقالي', B: 'الفريق البلاتيني', C: 'الفريق السماوي', D: 'الفريق الأخضر' };
             state.players = [];
-            for (let i = 0; i < perTeam; i++) {
-                state.players.push({ id: i, name: EGYPTIAN_NAMES[i], isHost: i === 0, team: 'A', slot: i + 1 });
-            }
-            for (let i = 0; i < perTeam; i++) {
-                state.players.push({ id: perTeam + i, name: EGYPTIAN_NAMES[perTeam + i], isHost: false, team: 'B', slot: i + 1 });
-            }
+            let pid = 0;
+            activeTeams.forEach((tKey, tIdx) => {
+                for (let s = 0; s < perTeam; s++) {
+                    state.players.push({
+                        id: pid,
+                        name: EGYPTIAN_NAMES[pid % EGYPTIAN_NAMES.length] + (pid >= EGYPTIAN_NAMES.length ? ` ${Math.floor(pid / EGYPTIAN_NAMES.length) + 1}` : ''),
+                        isHost: pid === 0,
+                        team: tKey,
+                        slot: s + 1
+                    });
+                    pid++;
+                }
+            });
             state.focusedPlayerId = 0;
-            updateLiveLog(`⚡ تم تجهيز وضع (${perTeam} ضد ${perTeam}) في المختبر!`);
+            updateLiveLog(`⚡ تم تجهيز وضع (${activeTeams.length} فرق × ${perTeam} لاعبين) في المختبر!`);
             renderAll();
         };
 
         window.addSandboxPlayer = function() {
-            if (state.players.length >= 8) {
-                showToast('الحد الأقصى للغرفة 8 لاعبين (4 ضد 4)!', 'border-mshOrange');
+            const activeTeams = getActiveTeamsList();
+            const maxPlayers = activeTeams.length * 4;
+            if (state.players.length >= maxPlayers) {
+                showToast(`الحد الأقصى لعدد ${activeTeams.length} فرق هو ${maxPlayers} لاعب!`, 'border-mshOrange');
                 return;
             }
             SoundFX.click();
             const nextId = state.players.reduce((max, p) => Math.max(max, p.id), -1) + 1;
-            const name = EGYPTIAN_NAMES[nextId % EGYPTIAN_NAMES.length] + (nextId >= 8 ? ' 2' : '');
-            const countA = state.players.filter(p => p.team === 'A').length;
-            const countB = state.players.filter(p => p.team === 'B').length;
-            let team = null, slot = null;
-            if (countA <= countB && countA < 4) { team = 'A'; slot = countA + 1; }
-            else if (countB < 4) { team = 'B'; slot = countB + 1; }
+            const name = EGYPTIAN_NAMES[nextId % EGYPTIAN_NAMES.length] + (nextId >= EGYPTIAN_NAMES.length ? ` ${Math.floor(nextId / EGYPTIAN_NAMES.length) + 1}` : '');
+            let team = null, slot = null, minCnt = 5;
+            activeTeams.forEach(tKey => {
+                const cnt = state.players.filter(p => p.team === tKey).length;
+                if (cnt < 4 && cnt < minCnt) {
+                    minCnt = cnt;
+                    team = tKey;
+                    slot = cnt + 1;
+                }
+            });
             state.players.push({ id: nextId, name, isHost: false, team, slot });
             state.focusedPlayerId = nextId;
             updateLiveLog(`➕ انضم (${name}) إلى الغرفة!`);
@@ -1468,6 +1799,7 @@
         };
 
         function normalizeTeamSlots(team) {
+            if (!team) return;
             const members = state.players.filter(p => p.team === team).sort((a, b) => (a.slot || 99) - (b.slot || 99));
             members.forEach((m, idx) => { m.slot = idx + 1; });
         }
@@ -1489,166 +1821,63 @@
             }
             player.team = team;
             player.slot = desiredSlot;
-            normalizeTeamSlots('A');
-            normalizeTeamSlots('B');
+            ALL_TEAM_KEYS.forEach(tKey => normalizeTeamSlots(tKey));
             updateLiveLog(`🎙️ (${player.name}) انضم إلى ${state.teamNames[team]} في مايك #${player.slot}`);
             syncOnlineState();
             renderAll();
         };
 
-        window.renameTeam = function(team, newName) {
-            const clean = newName.trim();
-            if (!clean) return;
-            state.teamNames[team] = clean.slice(0, 18);
-            syncOnlineState();
-            renderAll();
-        };
-
-        window.swapLeaderWithMember = function(team, targetPlayerId) {
-            const leader = state.players.find(p => p.team === team && p.slot === 1);
-            const target = state.players.find(p => p.id === targetPlayerId && p.team === team);
-            if (!leader || !target || leader.id === target.id) return;
-            if (state.status === 'playing' && state.activeTeam === team && state.phase !== 'wagering') {
-                showToast('لا يمكن تبديل الواصف أثناء التخمين!', 'border-mshOrange');
-                return;
-            }
-            SoundFX.toggle(true);
-            const oldSlot = target.slot;
-            target.slot = 1;
-            leader.slot = oldSlot;
-            updateLiveLog(`🔄 التيم ليدر (${leader.name}) سلّم المايك #1 إلى (${target.name}) في ${state.teamNames[team]}!`);
-            syncOnlineState();
-            renderAll();
-        };
-
-        window.kickTeamMember = function(team, targetPlayerId) {
-            const target = state.players.find(p => p.id === targetPlayerId && p.team === team);
-            if (!target || target.slot === 1) return;
-            SoundFX.neutral();
-            target.team = null;
-            target.slot = null;
-            normalizeTeamSlots(team);
-            updateLiveLog(`🚫 تم استبعاد (${target.name}) من ${state.teamNames[team]} إلى قائمة الانتظار!`);
-            syncOnlineState();
-            renderAll();
-        };
-
-        window.toggleCategory = function(catId) {
+        window.setTeamCount = function(count) {
+            if (![2, 3, 4].includes(count) || state.status !== 'lobby') return;
             SoundFX.click();
-            const idx = state.selectedCategories.indexOf(catId);
-            if (idx >= 0) {
-                if (state.selectedCategories.length === 1) {
-                    showToast('يجب اختيار تصنيف واحد على الأقل!', 'border-mshOrange');
-                    return;
-                }
-                state.selectedCategories.splice(idx, 1);
-            } else {
-                state.selectedCategories.push(catId);
-            }
-            syncOnlineState();
-            renderAll();
-        };
+            state.teamCount = count;
+            if (count === 3) state.bombCount = 2;
+            if (count === 4) state.bombCount = 0;
+            if (count === 2 && state.bombCount === 0) state.bombCount = 2;
 
-        window.selectAllCategories = function() {
-            SoundFX.toggle(true);
-            state.selectedCategories = CATEGORIES_META.map(c => c.id);
-            syncOnlineState();
-            renderAll();
-        };
-
-        window.setBombCount = function(count) {
-            SoundFX.click();
-            state.bombCount = count;
-            syncOnlineState();
-            renderAll();
-        };
-
-        window.setTargetScore = function(pts) {
-            SoundFX.click();
-            state.targetScore = pts;
-            syncOnlineState();
-            renderAll();
-        };
-
-        window.setTurnTimeLimit = function(sec) {
-            SoundFX.click();
-            state.turnTimeLimit = sec;
-            syncOnlineState();
-            renderAll();
-        };
-
-        window.updateCustomSquadText = function(val) {
-            state.customSquadRaw = val;
-            syncOnlineState();
-            const countEl = document.getElementById('totalPoolCountDisplay');
-            if (countEl) countEl.textContent = getTotalAvailableCardsCount().toLocaleString('ar-EG');
-        };
-
-        window.addCustomSquadItem = function() {
-            const input = document.getElementById('customSquadNewInput');
-            if (!input) return;
-            const raw = input.value.trim();
-            if (!raw) return;
-
-            const existing = parseCustomSquadCards().map(c => c.title);
-            const incoming = raw
-                .split(/[\n,،/]+/)
-                .map(s => s.trim())
-                .filter(s => s.length >= 2);
-
-            if (incoming.length === 0) {
-                showToast('✍️ اكتب كلمة أو إفيه من حرفين على الأقل!', 'border-mshOrange');
-                return;
-            }
-
-            let addedCount = 0;
-            incoming.forEach(item => {
-                if (existing.length < 30 && !existing.includes(item)) {
-                    existing.push(item);
-                    addedCount++;
+            const activeTeams = getActiveTeamsList();
+            // Move players from disabled teams to bench
+            state.players.forEach(p => {
+                if (p.team && !activeTeams.includes(p.team)) {
+                    p.team = null;
+                    p.slot = null;
                 }
             });
-
-            if (addedCount === 0 && existing.length >= 30) {
-                showToast('🚫 الحد الأقصى 30 كارت للشلة!', 'border-mshOrange');
-                return;
+            // In sandbox, auto-fill empty new teams with 2 players so host can test immediately
+            if (state.appMode === 'sandbox') {
+                activeTeams.forEach(tKey => {
+                    while (state.players.filter(p => p.team === tKey).length < 2) {
+                        const benchP = state.players.find(p => !p.team);
+                        if (benchP) {
+                            benchP.team = tKey;
+                            benchP.slot = state.players.filter(p => p.team === tKey).length + 1;
+                        } else {
+                            const nextId = state.players.reduce((max, p) => Math.max(max, p.id), -1) + 1;
+                            state.players.push({
+                                id: nextId,
+                                name: EGYPTIAN_NAMES[nextId % EGYPTIAN_NAMES.length],
+                                isHost: false,
+                                team: tKey,
+                                slot: state.players.filter(p => p.team === tKey).length + 1
+                            });
+                        }
+                    }
+                });
             }
-
-            SoundFX.click();
-            state.customSquadRaw = existing.join('، ');
-            input.value = '';
-            syncOnlineState();
-            renderAll();
-            setTimeout(() => {
-                const reInput = document.getElementById('customSquadNewInput');
-                if (reInput) reInput.focus();
-            }, 30);
-        };
-
-        window.removeCustomSquadItem = function(idx) {
-            SoundFX.click();
-            const existing = parseCustomSquadCards().map(c => c.title);
-            existing.splice(idx, 1);
-            state.customSquadRaw = existing.join('، ');
+            activeTeams.forEach(tKey => normalizeTeamSlots(tKey));
+            updateLiveLog(`🏟️ تم ضبط الغرفة على نظام (${count} فرق)!`);
             syncOnlineState();
             renderAll();
         };
-
-        window.toggleMixCustomSquad = function() {
-            SoundFX.click();
-            state.mixCustomSquad = !state.mixCustomSquad;
-            syncOnlineState();
-            renderAll();
-        };
-
+// ... existing code ... -->
         window.resetToLobby = function() {
             SoundFX.toggle(false);
             clearAllTimers();
             state.status = 'lobby';
             state.victoryReason = '';
             state.winnerTeam = null;
-            state.scores = { A: 0, B: 0 };
-            state.sabotageUsed = { A: false, B: false };
+            state.scores = { A: 0, B: 0, C: 0, D: 0 };
+            state.sabotageUsed = { A: false, B: false, C: false, D: false };
             state.roundNumber = 1;
             state.turnsInRound = 0;
             state.activeTeam = 'A';
@@ -1658,98 +1887,104 @@
             state.confirmedWager = null;
             state.confirmedClueWord = '';
             state.guessesMadeInTurn = 0;
-            state.nominatedCardId = null;
-            state.nominatedByPlayerId = null;
+            state.cardVotes = {};
+            state.goldenCardId = null;
             state.pendingFoul = null;
+            state.turnHistory = [];
+            state.soundEvent = null;
             state.displayOrder = Array.from({ length: 16 }, (_, i) => i);
-            state.lastRevealedCardId = null;
-            updateLiveLog('🔄 رجعنا لصالة الغرفة! ظبطوا الفرق والتصنيفات والقنابل.');
+            updateLiveLog('🏠 تم الرجوع إلى صالة الغرفة.');
             syncOnlineState();
             renderAll();
         };
 
         // ====================================================================
-        // G. GAMEPLAY ENGINE (START, WAGER, DOUBLE-CLICK NOMINATE, SABOTAGE)
+        // G. 16-CARD BOARD GENERATOR (SUPPORTS 2, 3, AND 4 TEAMS)
         // ====================================================================
-        function generateGrid664(bombCount) {
-            const pool = getSelectedCardPool();
-            const usedSet = new Set(state.usedCardTitles || []);
-            let fresh = pool.filter(item => !usedSet.has(item.title));
-            if (fresh.length < 16) {
-                state.usedCardTitles = [];
-                fresh = [...pool];
+        function generateGrid16(bombCount) {
+            const activeTeams = getActiveTeamsList();
+            const tCount = activeTeams.length;
+            const owners = [];
+
+            if (tCount === 2) {
+                // 6 A + 6 B + 4 traps (bombs + neutral) = 16
+                const safeBombs = Math.max(1, Math.min(4, bombCount));
+                const neutralCount = 4 - safeBombs;
+                owners.push(
+                    ...Array(6).fill('A'),
+                    ...Array(6).fill('B'),
+                    ...Array(safeBombs).fill('bomb'),
+                    ...Array(neutralCount).fill('neutral')
+                );
+            } else if (tCount === 3) {
+                // 4 A + 4 B + 4 C + 2 bombs + 2 neutral = 16
+                owners.push(
+                    ...Array(4).fill('A'),
+                    ...Array(4).fill('B'),
+                    ...Array(4).fill('C'),
+                    ...Array(2).fill('bomb'),
+                    ...Array(2).fill('neutral')
+                );
+            } else {
+                // 4 A + 4 B + 4 C + 4 D = 16
+                owners.push(
+                    ...Array(4).fill('A'),
+                    ...Array(4).fill('B'),
+                    ...Array(4).fill('C'),
+                    ...Array(4).fill('D')
+                );
             }
-            const chosenCards = shuffleArray(fresh).slice(0, 16);
-            chosenCards.forEach(c => state.usedCardTitles.push(c.title));
 
-            const neutralCount = 4 - bombCount;
-            const owners = shuffleArray([
-                ...Array(6).fill('A'),
-                ...Array(6).fill('B'),
-                ...Array(bombCount).fill('bomb'),
-                ...Array(neutralCount).fill('neutral')
-            ]);
+            const shuffledOwners = shuffleArray(owners);
 
-            return chosenCards.map((item, idx) => ({
+            const fullPool = getSelectedCardPool();
+            const usedSet = new Set(state.usedCardTitles);
+            let available = fullPool.filter(c => !usedSet.has(c.title));
+            if (available.length < 16) {
+                state.usedCardTitles = [];
+                available = [...fullPool];
+            }
+
+            const chosen = shuffleArray(available).slice(0, 16);
+            chosen.forEach(c => state.usedCardTitles.push(c.title));
+
+            return chosen.map((item, idx) => ({
                 id: idx,
                 title: item.title,
                 emoji: item.emoji,
                 isCustom: item.catId === 'squad',
-                owner: owners[idx],
+                owner: shuffledOwners[idx],
                 revealed: false
             }));
         }
 
-        function startTurnClock(isRemoteSync = false) {
-            clearInterval(turnClockInterval);
-            if (!state.turnTimeLimit || state.turnTimeLimit <= 0) {
-                const badge = document.getElementById('turnClockBadge');
-                if (badge) badge.classList.add('hidden');
-                return;
+        function assignGoldenCardForTeam(team) {
+            const candidates = state.grid.filter(c => c.owner === team && !c.revealed);
+            if (candidates.length > 0) {
+                const picked = candidates[Math.floor(Math.random() * candidates.length)];
+                state.goldenCardId = picked.id;
+            } else {
+                state.goldenCardId = null;
             }
-            if (!isRemoteSync) {
-                state.turnDeadline = Date.now() + state.turnTimeLimit * 1000;
-            }
-            const badge = document.getElementById('turnClockBadge');
-            const valEl = document.getElementById('turnClockValue');
-            if (badge) badge.classList.remove('hidden');
-
-            turnClockInterval = setInterval(() => {
-                const left = Math.max(0, Math.ceil((state.turnDeadline - Date.now()) / 1000));
-                state.turnTimeLeft = left;
-                if (valEl) valEl.textContent = left;
-                if (left > 0 && left <= 5) SoundFX.tick(true);
-                if (left <= 0) {
-                    clearInterval(turnClockInterval);
-                    turnClockInterval = null;
-                    if (badge) badge.classList.add('hidden');
-                    if (state.status === 'playing' && state.phase !== 'turnTransition') {
-                        SoundFX.neutral();
-                        if (state.phase === 'guessing') {
-                            updateLiveLog(`⏱️ انتهى الوقت (${state.guessesMadeInTurn}/${state.confirmedWager})! لم يكتمل الرهان (0 نقاط) وانتقل الدور.`);
-                        } else {
-                            updateLiveLog(`⏱️ انتهى وقت التفكير! انتقل الدور إلى الفريق المنافس.`);
-                        }
-                        state.nominatedCardId = null;
-                        state.nominatedByPlayerId = null;
-                        state.pendingFoul = null;
-                        state.phase = 'turnTransition';
-                        syncOnlineState();
-                        renderAll();
-                        turnTransitionTimeout = setTimeout(() => advanceToNextTurn(), 1400);
-                    }
-                }
-            }, 500);
         }
 
+        function rotateTeamLeader(team) {
+            const members = state.players.filter(p => p.team === team).sort((a, b) => a.slot - b.slot);
+            if (members.length < 2) return;
+            members.forEach(m => {
+                m.slot = m.slot === 1 ? members.length : m.slot - 1;
+            });
+        }
+// ... existing code ... -->
         function checkScoreVictoryOrNewBoard() {
             if (state.targetScore > 0) {
-                if (state.scores.A >= state.targetScore && state.scores.A >= state.scores.B) {
-                    triggerVictory('A', `🏆 وصل فريق ${state.teamNames.A} إلى ${state.scores.A} نقطة وحسم المباراة!`);
-                    return true;
-                }
-                if (state.scores.B >= state.targetScore && state.scores.B >= state.scores.A) {
-                    triggerVictory('B', `🏆 وصل فريق ${state.teamNames.B} إلى ${state.scores.B} نقطة وحسم المباراة!`);
+                const activeTeams = getActiveTeamsList();
+                const qualifiers = activeTeams
+                    .filter(t => (state.scores[t] || 0) >= state.targetScore)
+                    .sort((a, b) => (state.scores[b] || 0) - (state.scores[a] || 0));
+                if (qualifiers.length > 0) {
+                    const top = qualifiers[0];
+                    triggerVictory(top, `🏆 وصل ${state.teamNames[top]} إلى ${state.scores[top]} نقطة وحسم المباراة!`);
                     return true;
                 }
             }
@@ -1757,19 +1992,21 @@
         }
 
         window.startNewGame = function() {
-            const countA = state.players.filter(p => p.team === 'A').length;
-            const countB = state.players.filter(p => p.team === 'B').length;
-            if (countA < 2 || countB < 2) {
-                showToast('⚠️ لازم لاعبين على الأقل في كل فريق عشان نبدأ!', 'border-mshOrange');
-                return;
+            const activeTeams = getActiveTeamsList();
+            for (const tKey of activeTeams) {
+                const cnt = state.players.filter(p => p.team === tKey).length;
+                if (cnt < 2) {
+                    showToast(`⚠️ لازم لاعبين على الأقل في ${state.teamNames[tKey]} عشان نبدأ!`, 'border-mshOrange');
+                    return;
+                }
             }
             SoundFX.wagerLock();
             clearAllTimers();
             state.status = 'playing';
             state.victoryReason = '';
             state.winnerTeam = null;
-            state.scores = { A: 0, B: 0 };
-            state.sabotageUsed = { A: false, B: false };
+            state.scores = { A: 0, B: 0, C: 0, D: 0 };
+            state.sabotageUsed = { A: false, B: false, C: false, D: false };
             state.roundNumber = 1;
             state.turnsInRound = 0;
             state.activeTeam = 'A';
@@ -1779,23 +2016,35 @@
             state.confirmedWager = null;
             state.confirmedClueWord = '';
             state.guessesMadeInTurn = 0;
-            state.nominatedCardId = null;
-            state.nominatedByPlayerId = null;
+            state.cardVotes = {};
             state.pendingFoul = null;
+            state.turnHistory = [];
+            state.soundEvent = null;
             state.lastRevealedCardId = null;
-            state.grid = generateGrid664(state.bombCount);
+            state.grid = generateGrid16(state.bombCount);
+            assignGoldenCardForTeam('A');
             state.displayOrder = Array.from({ length: 16 }, (_, i) => i);
+            state.players.forEach(p => {
+                state.playerStats[p.id] = { correct: 0, mistakes: 0, sabotages: 0, maxWagerWon: 0 };
+            });
 
             const leaderA = state.players.find(p => p.team === 'A' && p.slot === 1);
-            updateLiveLog(`🚀 بدأ الجيم! دور (${leaderA?.name}) يكتب الكلمة المفتاحية ويحدد الرهان.`);
+            updateLiveLog(`🚀 بدأ الجيم (${activeTeams.length} فرق)! دور ${state.teamNames.A} — (${leaderA?.name}) يحدد الرهان.`);
             if (state.turnTimeLimit > 0) startTurnClock();
             syncOnlineState();
             renderAll();
         };
 
-        window.selectPendingWager = function(num) {
+        // ====================================================================
+        // H. WAGERING, UNANIMOUS VOTING, SABOTAGE & FOUL ENGINE
+        // ====================================================================
+        window.selectWager = function(count) {
+            if (state.phase !== 'wagering') return;
+            const maxW = getMaxWagerForMode();
+            if (count < 1 || count > maxW) return;
             SoundFX.click();
-            state.pendingWager = num;
+            state.pendingWager = count;
+            syncOnlineState();
             renderAll();
         };
 
@@ -1803,78 +2052,100 @@
             state.pendingClueWord = val;
         };
 
-        window.lockInWager = function() {
-            if (!state.pendingWager) {
-                showToast('🎯 اختر عدد الكروت اللي بتراهن عليها الأول!', 'border-mshOrange');
-                return;
-            }
-            const clue = (state.pendingClueWord || '').trim();
-            if (!clue) {
-                showToast('✍️ اكتب الكلمة المفتاحية في الخانة الأول!', 'border-mshOrange');
-                return;
+        function normalizeArabicText(str) {
+            return (str || '')
+                .trim()
+                .toLowerCase()
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/[\u064B-\u065F]/g, '');
+        }
+
+        window.confirmWager = function() {
+            const maxW = getMaxWagerForMode();
+            if (state.phase !== 'wagering' || !state.pendingWager || state.pendingWager < 1 || state.pendingWager > maxW) return;
+            const rawClue = (state.pendingClueWord || '').trim();
+            if (rawClue) {
+                const normClue = normalizeArabicText(rawClue);
+                const forbiddenCard = state.grid.find(c => {
+                    const normCard = normalizeArabicText(c.title);
+                    return normCard === normClue || (normClue.length >= 3 && normCard.includes(normClue));
+                });
+                if (forbiddenCard) {
+                    SoundFX.foul();
+                    showToast(`🚫 ممنوع! الكلمة دي موجودة في الشبكة («${forbiddenCard.title}»)!`, 'border-bombRed');
+                    return;
+                }
             }
             SoundFX.wagerLock();
             state.confirmedWager = state.pendingWager;
-            state.confirmedClueWord = clue;
-            state.guessesMadeInTurn = 0;
-            state.nominatedCardId = null;
-            state.nominatedByPlayerId = null;
+            state.confirmedClueWord = rawClue;
+            state.cardVotes = {};
             state.phase = 'guessing';
-            const reward = getWagerReward(state.confirmedWager);
-            updateLiveLog(`🔥 الكلمة المفتاحية: «${clue}» • الرهان: (${state.confirmedWager} كارت = +${reward} نقاط)!`);
+            state.guessesMadeInTurn = 0;
+
+            const leader = state.players.find(p => p.team === state.activeTeam && p.slot === 1);
+            const clueBanner = rawClue ? `بكلمة «${rawClue}» ` : `(تلميح صوتي في المكالمة) `;
+            updateLiveLog(`🎯 (${leader?.name}) راهن على (${state.confirmedWager} كروت) ${clueBanner}— دور المخمّنين للتصويت!`);
             if (state.turnTimeLimit > 0) startTurnClock();
             syncOnlineState();
             renderAll();
         };
 
         window.handleCardClick = function(cardId, playerId) {
-            if (state.status !== 'playing') return;
+            if (state.status !== 'playing' || state.phase !== 'guessing') return;
             const player = state.players.find(p => p.id === playerId);
+            if (!player || player.team !== state.activeTeam || player.slot < 2) return;
             const card = state.grid.find(c => c.id === cardId);
-            if (!player || !card || card.revealed) return;
+            if (!card || card.revealed) return;
 
-            if (state.phase !== 'guessing' || player.team !== state.activeTeam || player.slot < 2) return;
+            if (!state.cardVotes) state.cardVotes = {};
+            const guessers = state.players.filter(p => p.team === state.activeTeam && p.slot >= 2);
+            const currentMyVote = state.cardVotes[player.id];
 
-            // Step 1: First Click -> Nominate & Zoom card
-            if (state.nominatedCardId !== card.id) {
-                SoundFX.nominate();
-                state.nominatedCardId = card.id;
-                state.nominatedByPlayerId = player.id;
-                updateLiveLog(`👆 (${player.name}) رشّح كارت «${card.title}» — دوس تاني للتأكيد!`);
+            if (guessers.length === 1) {
+                if (currentMyVote === cardId) {
+                    delete state.cardVotes[player.id];
+                    revealCard(card, player);
+                } else {
+                    SoundFX.nominate();
+                    state.cardVotes[player.id] = cardId;
+                    updateLiveLog(`🔍 (${player.name}) رشّح «${card.title}» — اضغط مرة تانية للتأكيد!`);
+                    syncOnlineState();
+                    renderAll();
+                }
+                return;
+            }
+
+            if (currentMyVote === cardId) {
+                SoundFX.click();
+                delete state.cardVotes[player.id];
+                updateLiveLog(`🗳️ (${player.name}) سحب تصويته عن «${card.title}».`);
                 syncOnlineState();
                 renderAll();
                 return;
             }
 
-            // Step 2: Second Click -> Confirm & Reveal Card
-            revealCardOfficially(card.id, player.id);
+            SoundFX.nominate();
+            state.cardVotes[player.id] = cardId;
+
+            const agreedCount = guessers.filter(g => state.cardVotes[g.id] === cardId).length;
+            if (agreedCount === guessers.length) {
+                state.cardVotes = {};
+                revealCard(card, player);
+            } else {
+                updateLiveLog(`🗳️ (${player.name}) صوّت على «${card.title}» (${agreedCount}/${guessers.length} من الفريق)!`);
+                syncOnlineState();
+                renderAll();
+            }
         };
 
-        window.confirmNominatedCard = function(playerId) {
-            if (state.nominatedCardId === null) return;
-            revealCardOfficially(state.nominatedCardId, playerId);
-        };
-
-        window.cancelNomination = function() {
-            SoundFX.click();
-            state.nominatedCardId = null;
-            state.nominatedByPlayerId = null;
-            syncOnlineState();
-            renderAll();
-        };
-
-        function revealCardOfficially(cardId, playerId) {
-            const card = state.grid.find(c => c.id === cardId);
-            const player = state.players.find(p => p.id === playerId);
-            if (!card || card.revealed || !player) return;
-
+        function revealCard(card, player) {
             card.revealed = true;
+            state.cardVotes = {};
             state.lastRevealedCardId = card.id;
-            state.nominatedCardId = null;
-            state.nominatedByPlayerId = null;
-            state.pendingFoul = null;
             const activeT = state.activeTeam;
-            const oppT = activeT === 'A' ? 'B' : 'A';
             const stat = ensurePlayerStat(player.id);
 
             // 1. BOMB -> -3 Points & Turn Ends Immediately
@@ -1882,6 +2153,7 @@
                 SoundFX.bomb();
                 stat.mistakes += 1;
                 state.scores[activeT] -= 3;
+                recordTurnHistory({ points: -3, summary: `💣 (${player.name}) فجّر القنبلة «${card.title}» (-3 نقاط)!` });
                 document.body.classList.add('bomb-screen-shake');
                 setTimeout(() => document.body.classList.remove('bomb-screen-shake'), 500);
                 updateLiveLog(`💣 انفجار! (${player.name}) فتح القنبلة «${card.title}» (-3 نقاط) وانتقل الدور!`);
@@ -1898,6 +2170,15 @@
                 stat.correct += 1;
                 SoundFX.correct(state.guessesMadeInTurn);
 
+                const mult = isDoubleRound() ? 2 : 1;
+                const isGoldenHit = (card.id === state.goldenCardId);
+                const goldBonus = isGoldenHit ? (2 * mult) : 0;
+                if (isGoldenHit) {
+                    state.scores[activeT] += goldBonus;
+                    triggerConfetti();
+                    showToast(`⚡ كارت الحظ الذهبي! +${goldBonus} نقطة بونص فوري!`, 'border-mshAmber');
+                }
+
                 const remainingMine = state.grid.filter(c => c.owner === activeT && !c.revealed).length;
 
                 if (state.guessesMadeInTurn >= state.confirmedWager || remainingMine === 0) {
@@ -1908,9 +2189,13 @@
                     SoundFX.cashIn();
                     if (effectiveWager >= 3) triggerConfetti();
 
+                    const totalEarned = pts + goldBonus;
+                    const goldNote = isGoldenHit ? ` + ⚡${goldBonus} بونص ذهبي!` : '';
+                    recordTurnHistory({ points: totalEarned, summary: `✅ كسبوا الرهان (${state.guessesMadeInTurn}/${state.confirmedWager})${goldNote}` });
+
                     if (checkScoreVictoryOrNewBoard()) return;
 
-                    updateLiveLog(`🎉 وحوش! كسبوا الرهان (${state.guessesMadeInTurn}/${state.confirmedWager}) وحصدوا +${pts} نقاط!`);
+                    updateLiveLog(`🎉 وحوش! كسبوا الرهان (${state.guessesMadeInTurn}/${state.confirmedWager}) وحصدوا +${pts} نقاط${goldNote}!`);
                     state.phase = 'turnTransition';
                     syncOnlineState();
                     renderAll();
@@ -1918,21 +2203,20 @@
                     return;
                 }
 
-                updateLiveLog(`✅ صح! «${card.title}» (${state.guessesMadeInTurn}/${state.confirmedWager}) — كملوا باقي الرهان!`);
+                const goldMsg = isGoldenHit ? ` ⚡ (+${goldBonus} بونص كارت ذهبي!)` : '';
+                updateLiveLog(`✅ صح! «${card.title}»${goldMsg} (${state.guessesMadeInTurn}/${state.confirmedWager}) — صوّتوا على الكارت اللي بعده!`);
                 syncOnlineState();
                 renderAll();
                 return;
             }
 
-            // 3. OPPONENT CARD -> Turn Ends (0 pts for active team)
-            if (card.owner === oppT) {
+            // 3. ANOTHER TEAM'S CARD -> Turn Ends (0 pts for active team)
+            if (ALL_TEAM_KEYS.includes(card.owner) && card.owner !== activeT) {
                 SoundFX.opponentCard();
                 stat.mistakes += 1;
-                const remainingOpp = state.grid.filter(c => c.owner === oppT && !c.revealed).length;
-                if (remainingOpp === 0) {
-                    if (checkScoreVictoryOrNewBoard()) return;
-                }
-                updateLiveLog(`😱 ورطة! «${card.title}» طلع تبع ${state.teamNames[oppT]} — ضاع الرهان (0 نقاط) وانتقل الدور!`);
+                const ownerName = state.teamNames[card.owner] || TEAM_META[card.owner]?.defaultName || 'فريق منافس';
+                recordTurnHistory({ points: 0, summary: `😱 (${player.name}) فتح كارت ${ownerName} «${card.title}» وضاع الرهان.` });
+                updateLiveLog(`😱 ورطة! «${card.title}» طلع تبع ${ownerName} — ضاع الرهان (0 نقاط) وانتقل الدور!`);
                 state.phase = 'turnTransition';
                 syncOnlineState();
                 renderAll();
@@ -1942,7 +2226,8 @@
 
             // 4. NEUTRAL CARD -> Turn Ends with 0 pts
             SoundFX.neutral();
-            updateLiveLog(`▪️ «${card.title}» كارت محايد! ضاع الرهان (0 نقاط) وانتقل الدور للخصم.`);
+            recordTurnHistory({ points: 0, summary: `▪️ (${player.name}) فتح كارت محايد «${card.title}» وضاع الرهان.` });
+            updateLiveLog(`▪️ «${card.title}» كارت محايد! ضاع الرهان (0 نقاط) وانتقل الدور.`);
             state.phase = 'turnTransition';
             syncOnlineState();
             renderAll();
@@ -1952,18 +2237,22 @@
         function advanceToNextTurn() {
             if (state.status !== 'playing') return;
             clearAllTimers();
-            state.nominatedCardId = null;
-            state.nominatedByPlayerId = null;
+            const activeTeams = getActiveTeamsList();
+            if (state.autoRotateLeader) {
+                rotateTeamLeader(state.activeTeam);
+            }
+            state.cardVotes = {};
             state.pendingFoul = null;
             state.lastRevealedCardId = null;
-            state.grid = generateGrid664(state.bombCount);
+            state.grid = generateGrid16(state.bombCount);
             state.displayOrder = Array.from({ length: 16 }, (_, i) => i);
             state.turnsInRound += 1;
-            if (state.turnsInRound >= 2) {
+            if (state.turnsInRound >= activeTeams.length) {
                 state.turnsInRound = 0;
                 state.roundNumber += 1;
             }
-            state.activeTeam = state.activeTeam === 'A' ? 'B' : 'A';
+            state.activeTeam = getNextTeamKey(state.activeTeam);
+            assignGoldenCardForTeam(state.activeTeam);
             state.phase = 'wagering';
             state.pendingWager = null;
             state.pendingClueWord = '';
@@ -1972,189 +2261,18 @@
             state.guessesMadeInTurn = 0;
 
             const nextLeader = state.players.find(p => p.team === state.activeTeam && p.slot === 1);
-            updateLiveLog(`🔄 الدور انتقل إلى ${state.teamNames[state.activeTeam]} بلوحة كروت جديدة — (${nextLeader?.name}) يختار الكلمة والرهان!`);
+            updateLiveLog(`🔄 الدور انتقل إلى ${state.teamNames[state.activeTeam]} بلوحة كروت جديدة — (${nextLeader?.name}) يحدد الرهان!`);
             if (state.turnTimeLimit > 0) startTurnClock();
             syncOnlineState();
             renderAll();
         }
-
-        function triggerVictory(winnerTeam, reason) {
-            clearAllTimers();
-            state.status = 'victory';
-            state.winnerTeam = winnerTeam;
-            state.victoryReason = reason;
-            updateLiveLog(reason);
-            SoundFX.victory();
-            triggerConfetti();
-            syncOnlineState();
-            renderAll();
-        }
-
-        // ====================================================================
-        // H. SABOTAGE (7 CARDS) & FOUL PENALTY
-        // ====================================================================
-        window.openSabotageModal = function(callerTeam) {
-            if (state.sabotageUsed[callerTeam]) return;
-            SoundFX.click();
-            state.sabotageModalCallerTeam = callerTeam;
-            const greedBtn = document.getElementById('btnSabotageGreed');
-            const greedDesc = document.getElementById('sabotageGreedDesc');
-            if (greedBtn && greedDesc) {
-                const canCut = state.phase === 'guessing' && (state.confirmedWager || 1) > 1;
-                greedBtn.disabled = !canCut;
-                greedBtn.classList.toggle('opacity-40', !canCut);
-                greedDesc.textContent = canCut
-                    ? `يقلل رهان الخصم الحالي من (${state.confirmedWager}) إلى (${state.confirmedWager - 1})`
-                    : 'متاح فقط عندما يكون رهان الخصم 2 كارت أو أكثر';
-            }
-            document.getElementById('sabotageModal').classList.remove('hidden');
-        };
-
-        window.closeSabotageModal = function() {
-            document.getElementById('sabotageModal').classList.add('hidden');
-        };
-
-        window.executeSabotage = function(type) {
-            const callerTeam = state.sabotageModalCallerTeam;
-            closeSabotageModal();
-            if (!callerTeam || state.sabotageUsed[callerTeam]) return;
-            if (type === 'greed' && (state.phase !== 'guessing' || (state.confirmedWager || 1) <= 1)) {
-                showToast('⚠️ الرهان 1 كارت بالفعل — اختر قدرة رخامة تانية!', 'border-mshOrange');
-                return;
-            }
-
-            SoundFX.sabotage();
-            state.sabotageUsed[callerTeam] = true;
-            const callerLeader = state.players.find(p => p.team === callerTeam && p.slot === 1);
-            if (callerLeader) ensurePlayerStat(callerLeader.id).sabotages += 1;
-            const callerName = state.teamNames[callerTeam];
-
-            if (type === 'shuffle') {
-                const unrevIds = state.displayOrder.filter(id => !state.grid.find(c => c.id === id)?.revealed);
-                const shuffled = shuffleArray(unrevIds);
-                let idx = 0;
-                state.displayOrder = state.displayOrder.map(id => {
-                    const card = state.grid.find(c => c.id === id);
-                    return card && card.revealed ? id : shuffled[idx++];
-                });
-                startTimedSabotage('shuffle', 15);
-                updateLiveLog(`🌪️ (${callerName}) شقلبوا أماكن الكروت غير المكشوفة لمدة 15 ثانية!`);
-                showToast('🌪️ تم لخبطة أماكن الكروت 15 ثانية!', 'border-mshOrange');
-            } else if (type === 'blur') {
-                startTimedSabotage('blur', 5);
-                updateLiveLog(`🙈 (${callerName}) ضربوا تغمية على الكروت لمدة 5 ثوانٍ!`);
-            } else if (type === 'mute') {
-                startTimedSabotage('mute', 12);
-                updateLiveLog(`🤐 (${callerName}) فعّلوا تكميم الواصف! ممنوع أي صوت أو إشارة في المكالمة!`);
-                showToast('🤐 تكميم الواصف! التزم الصمت التام', 'border-bombRed');
-            } else if (type === 'timer') {
-                startTimedSabotage('timer', 10);
-                updateLiveLog(`⏱️ (${callerName}) ضربوا عد تنازلي مفاجئ (10 ثوانٍ)!`);
-            } else if (type === 'swap_card') {
-                const activeT = state.activeTeam;
-                const candidates = state.grid.filter(c => !c.revealed && c.owner === activeT);
-                const target = candidates[Math.floor(Math.random() * candidates.length)] || state.grid.find(c => !c.revealed);
-                if (target) {
-                    const usedSet = new Set([...(state.usedCardTitles || []), ...state.grid.map(c => c.title)]);
-                    const freshPool = getSelectedCardPool().filter(item => !usedSet.has(item.title));
-                    if (freshPool.length > 0) {
-                        const replacement = freshPool[Math.floor(Math.random() * freshPool.length)];
-                        const oldTitle = target.title;
-                        target.title = replacement.title;
-                        target.emoji = replacement.emoji;
-                        target.isCustom = replacement.catId === 'squad';
-                        state.usedCardTitles.push(replacement.title);
-                        if (state.nominatedCardId === target.id) {
-                            state.nominatedCardId = null;
-                            state.nominatedByPlayerId = null;
-                        }
-                        updateLiveLog(`🔄 (${callerName}) بدّلوا كارت "${oldTitle}" بكارت جديد "${replacement.title}"!`);
-                        showToast(`🔄 تم تبديل "${oldTitle}" بكارت جديد!`, 'border-mshOrange');
-                    }
-                }
-            } else if (type === 'greed') {
-                state.confirmedWager = Math.max(1, state.confirmedWager - 1);
-                updateLiveLog(`✂️ (${callerName}) كسروا الطمع وقللوا الرهان إلى (${state.confirmedWager} كارت)!`);
-                showToast(`✂️ تم تقليص الرهان إلى ${state.confirmedWager} كارت!`, 'border-mshOrange');
-                if (state.guessesMadeInTurn >= state.confirmedWager) {
-                    const pts = getWagerReward(state.confirmedWager);
-                    state.scores[state.activeTeam] += pts;
-                    state.phase = 'turnTransition';
-                    syncOnlineState();
-                    renderAll();
-                    turnTransitionTimeout = setTimeout(() => advanceToNextTurn(), 1500);
-                    return;
-                }
-            } else if (type === 'peek') {
-                const traps = state.grid.filter(c => !c.revealed && (c.owner === 'bomb' || c.owner === 'neutral'));
-                const chosenTrap = traps[Math.floor(Math.random() * traps.length)];
-                if (chosenTrap) {
-                    state.peekCardId = chosenTrap.id;
-                    state.peekCallerTeam = callerTeam;
-                    startTimedSabotage('peek', 4);
-                    updateLiveLog(`👁️ (${callerName}) خطفوا نظرة سريعة على أحد الفخاخ في الشبكة!`);
-                }
-            }
-            syncOnlineState();
-            renderAll();
-        };
-
-        function startTimedSabotage(effect, seconds, isRemoteSync = false) {
-            clearInterval(state.sabotageTimerInterval);
-            state.activeSabotageEffect = effect;
-            if (!isRemoteSync) {
-                state.sabotageSecondsLeft = seconds;
-                state.sabotageEndTime = Date.now() + seconds * 1000;
-            } else {
-                state.sabotageSecondsLeft = Math.max(1, seconds);
-            }
-            state.sabotageTimerInterval = setInterval(() => {
-                state.sabotageSecondsLeft = Math.max(0, Math.ceil((state.sabotageEndTime - Date.now()) / 1000));
-                if (effect === 'timer' && state.sabotageSecondsLeft > 0) {
-                    SoundFX.tick(state.sabotageSecondsLeft <= 3);
-                }
-                if (state.sabotageSecondsLeft <= 0) {
-                    clearInterval(state.sabotageTimerInterval);
-                    state.sabotageTimerInterval = null;
-                    const expiredEffect = state.activeSabotageEffect;
-                    state.activeSabotageEffect = null;
-                    state.sabotageEndTime = 0;
-                    state.peekCardId = null;
-                    state.peekCallerTeam = null;
-                    if (expiredEffect === 'shuffle') {
-                        state.displayOrder = Array.from({ length: 16 }, (_, i) => i);
-                    }
-                    if (expiredEffect === 'timer' && state.phase === 'guessing') {
-                        SoundFX.neutral();
-                        state.nominatedCardId = null;
-                        state.nominatedByPlayerId = null;
-                        updateLiveLog('⏱️ انتهى عدّ الـ 10 ثواني! ضاع الرهان وانتقل الدور للخصم.');
-                        state.phase = 'turnTransition';
-                        syncOnlineState();
-                        renderAll();
-                        turnTransitionTimeout = setTimeout(() => advanceToNextTurn(), 1500);
-                        return;
-                    }
-                    syncOnlineState();
-                }
-                renderAll();
-            }, 1000);
-        }
-
-        window.openFoulModal = function(callerTeam) {
-            SoundFX.click();
-            state.foulModalCallerTeam = callerTeam;
-            document.getElementById('foulModal').classList.remove('hidden');
-        };
-        window.closeFoulModal = function() {
-            document.getElementById('foulModal').classList.add('hidden');
-        };
+// ... existing code ... -->
         window.requestFoulPenalty = function() {
             const callerTeam = state.foulModalCallerTeam;
             closeFoulModal();
             if (!callerTeam || state.phase !== 'guessing') return;
             SoundFX.foul();
-            const targetTeam = callerTeam === 'A' ? 'B' : 'A';
+            const targetTeam = state.activeTeam;
             state.pendingFoul = { callerTeam, targetTeam };
             updateLiveLog(`🚨 فريق ${state.teamNames[callerTeam]} طلب مخالفة! في انتظار موافقة تيم ليدر ${state.teamNames[targetTeam]}...`);
             syncOnlineState();
@@ -2172,9 +2290,9 @@
                 return;
             }
             SoundFX.foul();
-            state.nominatedCardId = null;
-            state.nominatedByPlayerId = null;
-            updateLiveLog(`🚨 تمت الموافقة على المخالفة! أُلغي الدور (0 نقاط للطرفين) وانتقل الدور إلى ${state.teamNames[callerTeam]}.`);
+            state.cardVotes = {};
+            recordTurnHistory({ points: 0, summary: `🚨 تمت الموافقة على مخالفة ضد الواصف وأُلغي الدور.` });
+            updateLiveLog(`🚨 تمت الموافقة على المخالفة! أُلغي الدور (0 نقاط) وانتقل الدور إلى الفريق التالي.`);
             state.phase = 'turnTransition';
             syncOnlineState();
             renderAll();
@@ -2185,134 +2303,161 @@
         // I. RENDER PIPELINE (LOBBY, GAMEPLAY, VICTORY + MVP AWARDS)
         // ====================================================================
         function renderPlayerSwitcher() {
-            const box = document.getElementById('playerSwitcherTabs');
-            if (!box) return;
-            const teamA = state.players.filter(p => p.team === 'A').sort((a, b) => a.slot - b.slot);
-            const teamB = state.players.filter(p => p.team === 'B').sort((a, b) => a.slot - b.slot);
-            const bench = state.players.filter(p => !p.team);
-            const ordered = [...teamA, ...teamB, ...bench];
-
-            box.innerHTML = ordered.map(p => {
-                const isFocused = p.id === state.focusedPlayerId && state.viewMode === 'single';
-                const dotColor = p.team === 'A' ? 'bg-mshOrange' : (p.team === 'B' ? 'bg-teamB' : 'bg-zinc-500');
-                const roleTag = p.slot === 1 ? '🎙️' : (p.slot >= 2 ? '🔍' : '⏳');
+            const container = document.getElementById('playerSwitcherTabs');
+            if (!container) return;
+            container.innerHTML = state.players.map(p => {
+                const active = p.id === state.focusedPlayerId;
+                const meta = p.team ? TEAM_META[p.team] : null;
+                const badge = meta ? `${meta.icon}#${p.slot}` : '⏳';
+                const activeCls = active
+                    ? 'bg-mshOrange text-white border-mshAmber shadow'
+                    : 'bg-elevated text-zinc-300 border-white/10 hover:bg-surfaceBtn';
                 return `
-                    <button onclick="switchFocusedPlayer(${p.id})" class="px-2.5 py-1 rounded-lg text-[10px] font-black flex items-center gap-1.5 border transition shrink-0 ${isFocused ? 'bg-mshOrange text-white border-mshAmber shadow' : 'bg-elevated text-zinc-300 border-white/10 hover:bg-surfaceBtn'}">
-                        <span class="w-2 h-2 rounded-full ${dotColor}"></span>
-                        <span>${escapeHtml(p.name)}</span>
-                        <span>${roleTag}</span>
+                    <button onclick="switchFocusedPlayer(${p.id})" class="px-2 py-1 rounded-lg border text-[10px] font-black transition shrink-0 ${activeCls}">
+                        ${badge} ${escapeHtml(p.name)}
                     </button>
                 `;
             }).join('');
         }
 
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function renderAll() {
-            renderPlayerSwitcher();
+            if (state.appMode === 'sandbox') {
+                renderPlayerSwitcher();
+            }
             const container = document.getElementById('screensContainer');
             if (!container) return;
 
-            const activePlayers = (state.appMode === 'online' || state.viewMode === 'single')
-                ? [state.players.find(p => p.id === state.focusedPlayerId) || state.players[0]].filter(Boolean)
-                : state.players;
-
-            if (state.viewMode === 'grid' && state.appMode === 'sandbox') {
-                container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">${activePlayers.map(p => renderPhoneFrame(p)).join('')}</div>`;
+            if (state.appMode === 'sandbox' && state.viewMode === 'grid') {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        ${state.players.map(p => renderPlayerViewport(p, true)).join('')}
+                    </div>
+                `;
             } else {
-                container.innerHTML = `<div class="max-w-xl mx-auto">${activePlayers.map(p => renderPhoneFrame(p)).join('')}</div>`;
+                const focused = state.players.find(p => p.id === state.focusedPlayerId) || state.players[0];
+                if (focused) {
+                    container.innerHTML = `<div class="max-w-2xl mx-auto">${renderPlayerViewport(focused, false)}</div>`;
+                }
             }
         }
 
-        function renderPhoneFrame(player) {
-            const isTeamA = player.team === 'A';
-            const isTeamB = player.team === 'B';
-            const headerBorder = isTeamA ? 'border-teamA/40' : (isTeamB ? 'border-teamB/40' : 'border-white/10');
-            const badgeBg = isTeamA ? 'bg-teamA text-white' : (isTeamB ? 'bg-teamB text-pitch' : 'bg-surfaceBtn text-zinc-300');
-            const teamLabel = player.team ? state.teamNames[player.team] : 'قائمة الانتظار';
-            const roleLabel = player.slot === 1 ? '🎙️ تيم ليدر (واصف)' : (player.slot >= 2 ? `🔍 مخمّن #${player.slot}` : '⏳ اختر فريق');
+        function renderPlayerViewport(player, isCompactGrid) {
+            const meta = player.team ? TEAM_META[player.team] : null;
+            const roleTag = !player.team
+                ? '<span class="px-2 py-0.5 rounded-full bg-surfaceBtn text-zinc-400 text-[10px] font-black">⏳ قائمة الانتظار</span>'
+                : player.slot === 1
+                    ? `<span class="px-2 py-0.5 rounded-full ${meta.badgeClass} text-[10px] font-black">${meta.icon} تيم ليدر #1</span>`
+                    : `<span class="px-2 py-0.5 rounded-full ${meta.badgeClass} text-[10px] font-black">${meta.icon} مخمّن #${player.slot}</span>`;
 
-            let bodyHtml = '';
+            const activeTeams = getActiveTeamsList();
+            const scoreColsCls = activeTeams.length === 2 ? 'grid-cols-2' : (activeTeams.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4');
+
+            const scoreHeader = state.status !== 'lobby' ? `
+                <div class="grid ${scoreColsCls} gap-1.5 mb-2.5">
+                    ${activeTeams.map(tKey => {
+                        const tMeta = TEAM_META[tKey];
+                        const isTurn = state.activeTeam === tKey;
+                        return `
+                            <div class="rounded-2xl px-2.5 py-1.5 border ${isTurn ? tMeta.scoreCardBorder : 'border-white/10 bg-elevated/80'} flex items-center justify-between gap-1">
+                                <div class="min-w-0">
+                                    <div class="text-[9.5px] font-black ${tMeta.titleClass} truncate">${tMeta.icon} ${escapeHtml(state.teamNames[tKey])}</div>
+                                    <div class="text-[8.5px] text-zinc-400 truncate">${isTurn ? '⚡ يلعب الآن' : 'في الانتظار'}</div>
+                                </div>
+                                <div class="text-lg font-black ${tMeta.scoreText} shrink-0">${state.scores[tKey] || 0}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            ` : '';
+
+            let innerContent = '';
             if (state.status === 'lobby') {
-                bodyHtml = renderLobbyView(player);
-            } else if (state.status === 'victory') {
-                bodyHtml = renderVictoryView(player);
+                innerContent = renderLobbyView(player);
+            } else if (state.status === 'playing') {
+                innerContent = renderGameplayView(player);
             } else {
-                bodyHtml = renderGameplayView(player);
+                innerContent = renderVictoryView(player);
             }
 
             return `
-                <article class="saas-panel rounded-3xl border ${headerBorder} overflow-hidden flex flex-col">
-                    <!-- Player & Score Header -->
-                    <div class="px-3.5 py-2.5 bg-panel border-b border-white/10 flex items-center justify-between gap-2">
+                <div class="saas-panel rounded-3xl p-3 sm:p-4 flex flex-col">
+                    <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-white/10">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-black ${badgeBg} shrink-0">${escapeHtml(teamLabel)}</span>
-                            <div class="truncate">
-                                <div class="text-xs font-black text-white flex items-center gap-1">
-                                    <span>${escapeHtml(player.name)}</span>
-                                    ${player.isHost ? '<span class="text-mshAmber text-[10px]">⭐</span>' : ''}
-                                </div>
-                                <div class="text-[10px] text-zinc-400 font-bold">${roleLabel}</div>
+                            <div class="w-7 h-7 rounded-xl bg-surfaceBtn border border-white/15 flex items-center justify-center text-xs font-black text-white shrink-0">
+                                ${escapeHtml(player.name.charAt(0))}
                             </div>
+                            <span class="text-xs font-black text-white truncate">${escapeHtml(player.name)}</span>
+                            ${player.isHost ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-mshOrange/20 text-mshAmber font-black shrink-0">هوست</span>' : ''}
                         </div>
-
-                        <!-- Scoreboard Pill -->
-                        <div class="flex items-center gap-1.5 bg-pitch px-2.5 py-1 rounded-xl border border-white/10 shrink-0">
-                            <span class="text-xs font-black text-mshOrange">${state.scores.A}</span>
-                            <span class="text-[9px] text-zinc-500 font-black">${state.targetScore > 0 ? '/' + state.targetScore : 'VS'}</span>
-                            <span class="text-xs font-black text-teamB">${state.scores.B}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${state.status !== 'lobby' ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-elevated border border-white/10 ${isDoubleRound() ? 'text-mshAmber border-mshAmber/50' : 'text-zinc-300'}">${isDoubleRound() ? '🔥' : '🔄'} جولة ${state.roundNumber}${state.targetScore > 0 ? ` • هدف ${state.targetScore}ن` : ''}</span>` : ''}
+                            ${roleTag}
                         </div>
                     </div>
-
-                    <!-- Dynamic Screen Body -->
-                    <div class="p-3 sm:p-3.5 flex-1">
-                        ${bodyHtml}
-                    </div>
-                </article>
+                    ${scoreHeader}
+                    ${innerContent}
+                </div>
             `;
         }
 
         function renderLobbyView(player) {
-            const renderTeamColumn = (team) => {
-                const isA = team === 'A';
-                const members = state.players.filter(p => p.team === team).sort((a, b) => a.slot - b.slot);
-                const amILeaderOfThisTeam = player.team === team && player.slot === 1;
-                const borderCol = isA ? 'border-teamA/40 bg-teamA/5' : 'border-teamB/35 bg-teamB/5';
-                const titleCol = isA ? 'text-mshOrange' : 'text-teamB';
+            const amILeaderOf = (team) => player.team === team && player.slot === 1;
+            const activeTeams = getActiveTeamsList();
+
+            const renderTeamColumn = (teamKey) => {
+                const meta = TEAM_META[teamKey];
+                const members = state.players.filter(p => p.team === teamKey).sort((a, b) => a.slot - b.slot);
+                const canRename = amILeaderOf(teamKey) || player.isHost;
 
                 const slotsHtml = [1, 2, 3, 4].map(slotNum => {
                     const occupant = members.find(m => m.slot === slotNum);
                     if (occupant) {
                         const isMe = occupant.id === player.id;
+                        const isLeader = slotNum === 1;
+                        const canManage = amILeaderOf(teamKey) && !isLeader;
+
                         return `
-                            <div class="flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-xl bg-elevated border ${isMe ? 'border-mshAmber' : 'border-white/10'} text-[11px]">
-                                <div class="flex items-center gap-1.5 truncate">
-                                    <span class="text-[10px] font-black ${slotNum === 1 ? 'text-mshAmber' : 'text-zinc-400'}">${slotNum === 1 ? '🎙️👑' : '#' + slotNum}</span>
-                                    <span class="font-black text-white truncate">${escapeHtml(occupant.name)}</span>
+                            <div class="rounded-xl p-2 bg-pitch/90 border ${isMe ? 'border-mshOrange' : 'border-white/10'} flex items-center justify-between gap-1.5">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${isLeader ? 'bg-mshOrange text-white' : 'bg-surfaceBtn text-zinc-300'} shrink-0">
+                                        ${isLeader ? '🎙️👑 #1' : `🔍 #${slotNum}`}
+                                    </span>
+                                    <span class="text-xs font-black text-white truncate">${escapeHtml(occupant.name)}</span>
                                 </div>
-                                ${amILeaderOfThisTeam && slotNum > 1 ? `
+                                ${canManage ? `
                                     <div class="flex items-center gap-1 shrink-0">
-                                        <button onclick="swapLeaderWithMember('${team}', ${occupant.id})" title="تسليم المايك #1" class="px-1.5 py-0.5 rounded bg-mshOrange/20 text-mshAmber text-[9px] font-black">🔄</button>
-                                        <button onclick="kickTeamMember('${team}', ${occupant.id})" title="استبعاد" class="px-1.5 py-0.5 rounded bg-bombRed/20 text-bombRed text-[9px] font-black">✕</button>
+                                        <button onclick="swapLeaderWithMember('${teamKey}', ${occupant.id})" title="تعيين كتيم ليدر #1" class="px-1.5 py-0.5 rounded bg-mshOrange/20 hover:bg-mshOrange text-mshAmber hover:text-white text-[9px] font-black transition">👑</button>
+                                        <button onclick="kickTeamMember('${teamKey}', ${occupant.id})" title="استبعاد من الفريق" class="px-1.5 py-0.5 rounded bg-bombRed/20 hover:bg-bombRed text-bombRed hover:text-white text-[9px] font-black transition">✕</button>
                                     </div>
                                 ` : ''}
                             </div>
                         `;
                     }
+
+                    const isNextAvailable = slotNum === members.length + 1;
                     return `
-                        <button onclick="joinTeamSlot(${player.id}, '${team}', ${slotNum})" class="w-full py-1.5 px-2.5 rounded-xl border border-dashed border-white/15 hover:border-mshOrange text-[10px] font-bold text-zinc-400 hover:text-white transition text-right">
-                            + انضم مايك #${slotNum} ${slotNum === 1 ? '(واصف)' : ''}
+                        <button onclick="joinTeamSlot(${player.id}, '${teamKey}', ${slotNum})" class="w-full rounded-xl p-2 border border-dashed ${isNextAvailable ? 'border-white/25 hover:border-mshOrange bg-elevated/50 hover:bg-elevated text-zinc-300' : 'border-white/10 bg-pitch/40 text-zinc-500'} text-[11px] font-bold transition flex items-center justify-between">
+                            <span>${slotNum === 1 ? '🎙️👑 مايك #1 (تيم ليدر)' : `🔍 مايك #${slotNum} (مخمّن)`}</span>
+                            <span class="text-[10px] text-mshOrange font-black">+ انضم</span>
                         </button>
                     `;
                 }).join('');
 
                 return `
-                    <div class="rounded-2xl border ${borderCol} p-2.5 space-y-2">
-                        <div class="flex items-center justify-between gap-1">
-                            ${amILeaderOfThisTeam ? `
-                                <input type="text" maxlength="16" value="${escapeHtml(state.teamNames[team])}" onchange="renameTeam('${team}', this.value)" class="w-full bg-pitch border border-white/15 focus:border-mshOrange rounded-lg px-2 py-1 text-xs font-black ${titleCol} outline-none">
-                            ` : `
-                                <span class="text-xs font-black ${titleCol} truncate">${escapeHtml(state.teamNames[team])}</span>
-                            `}
-                            <span class="text-[9px] font-black text-zinc-400 shrink-0">(${members.length}/4)</span>
+                    <div class="rounded-2xl border ${meta.borderClass} bg-elevated/60 p-2.5 space-y-2">
+                        <div class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-xl border ${meta.headerBg}">
+                            <span class="text-xs font-black ${meta.titleClass} truncate">${meta.icon} ${escapeHtml(state.teamNames[teamKey])}</span>
+                            ${canRename ? `
+                                <input type="text" maxlength="16" value="${escapeHtml(state.teamNames[teamKey])}" onchange="renameTeam('${teamKey}', this.value)" title="تعديل اسم الفريق" class="w-24 bg-pitch/90 border border-white/15 rounded-lg px-1.5 py-0.5 text-[10px] font-bold text-white outline-none focus:border-mshOrange">
+                            ` : ''}
                         </div>
                         <div class="space-y-1.5">${slotsHtml}</div>
                     </div>
@@ -2321,65 +2466,105 @@
 
             const benchPlayers = state.players.filter(p => !p.team);
             const benchHtml = benchPlayers.length > 0 ? `
-                <div class="rounded-xl bg-elevated/70 border border-white/10 p-2 flex items-center justify-between gap-2 flex-wrap">
-                    <span class="text-[10px] font-black text-zinc-400">⏳ قائمة الانتظار:</span>
-                    <div class="flex gap-1 flex-wrap">
-                        ${benchPlayers.map(b => `<span class="px-2 py-0.5 rounded-md bg-surfaceBtn text-[10px] font-bold text-zinc-200">${escapeHtml(b.name)}</span>`).join('')}
+                <div class="rounded-2xl bg-elevated/70 border border-white/10 p-2.5 flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-[11px] font-black text-zinc-400">⏳ قائمة الانتظار (${benchPlayers.length}):</span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        ${benchPlayers.map(bp => `
+                            <span class="px-2 py-0.5 rounded-lg bg-surfaceBtn text-[10px] font-bold text-zinc-200 border border-white/10">${escapeHtml(bp.name)}</span>
+                        `).join('')}
                     </div>
                 </div>
             ` : '';
 
-            // Host Settings Panel
-            const hostSettingsHtml = player.isHost ? `
-                <div class="rounded-2xl bg-elevated/90 border border-mshOrange/30 p-3 space-y-3">
+            const isHostOrSandbox = player.isHost || state.appMode === 'sandbox';
+            const totalCards = getTotalAvailableCardsCount().toLocaleString('ar-EG');
+
+            const boardDistLabel = activeTeams.length === 2
+                ? `(6 + 6 + 4 فخاخ)`
+                : activeTeams.length === 3
+                    ? `(4 × 3 فرق + 2💣 + 2▪️)`
+                    : `(4 × 4 فرق = 16 كارت)`;
+
+            const hostSettingsHtml = isHostOrSandbox ? `
+                <div class="rounded-2xl bg-elevated/90 border border-white/10 p-3 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-black text-mshAmber">⚙️ إعدادات صاحب الروم</span>
-                        <span class="text-[10px] font-black text-zinc-300">المتاح: <strong id="totalPoolCountDisplay" class="text-mshOrange">${getTotalAvailableCardsCount().toLocaleString('ar-EG')}</strong> كارت</span>
+                        <span class="text-xs font-black text-white">⚙️ إعدادات الغرفة والبنك</span>
+                        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-mshOrange/20 text-mshAmber">📦 <span id="totalPoolCountDisplay">${totalCards}</span> كارت متاح</span>
                     </div>
 
-                    <!-- Categories Multi-Select -->
+                    <!-- Team Count Selector (2 / 3 / 4 Teams) -->
+                    <div class="space-y-1">
+                        <span class="block text-[10px] font-bold text-zinc-400">🏟️ عدد الفرق في المباراة:</span>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${[
+                                { c: 2, label: '2 فرق (6/6/4)' },
+                                { c: 3, label: '3 فرق (4×3 + 2💣)' },
+                                { c: 4, label: '4 فرق (4×4)' }
+                            ].map(opt => `
+                                <button onclick="setTeamCount(${opt.c})" class="py-1.5 px-1 rounded-xl text-[10px] font-black border transition ${state.teamCount === opt.c ? 'bg-mshOrange text-white border-mshAmber shadow' : 'bg-pitch text-zinc-300 border-white/10 hover:border-white/25'}">
+                                    ${opt.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Categories -->
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-bold text-zinc-400">التصنيفات (اختر واحد أو أكثر):</span>
-                            <button onclick="selectAllCategories()" class="text-[10px] font-black text-mshAmber hover:underline">تحديد الكل (مكس)</button>
+                            <span class="text-[10px] font-bold text-zinc-400">تصنيفات الكروت (${state.selectedCategories.length}/9):</span>
+                            <button onclick="selectAllCategories()" class="text-[10px] font-black text-mshAmber hover:underline">تحديد الكل</button>
                         </div>
                         <div class="grid grid-cols-3 gap-1.5">
                             ${CATEGORIES_META.map(cat => {
                                 const active = state.selectedCategories.includes(cat.id);
                                 return `
-                                    <button onclick="toggleCategory('${cat.id}')" class="px-2 py-1.5 rounded-xl border text-[10px] font-black flex items-center gap-1 truncate transition ${active ? 'bg-mshOrange/20 border-mshOrange text-white' : 'bg-pitch border-white/10 text-zinc-500'}">
-                                        <span>${cat.emoji}</span>
-                                        <span class="truncate">${cat.label}</span>
+                                    <button onclick="toggleCategory('${cat.id}')" class="px-2 py-1.5 rounded-xl border text-[10px] font-black transition flex items-center justify-between gap-1 ${active ? 'bg-mshOrange/20 border-mshOrange text-white' : 'bg-pitch border-white/10 text-zinc-500'}">
+                                        <span class="truncate">${cat.emoji} ${cat.label}</span>
+                                        <span class="text-[9px]">${active ? '✓' : ''}</span>
                                     </button>
                                 `;
                             }).join('')}
                         </div>
                     </div>
 
-                    <!-- Target Score, Bombs & Turn Timer -->
-                    <div class="space-y-2.5">
+                    <!-- Target Score, Bombs & Timer -->
+                    <div class="space-y-2.5 pt-1">
                         <div class="space-y-1">
-                            <span class="block text-[10px] font-bold text-zinc-400">🏆 الجيم من كام نقطة؟</span>
+                            <span class="block text-[10px] font-bold text-zinc-400">🏆 سكور الفوز بالجيم:</span>
                             <div class="grid grid-cols-4 gap-1.5">
-                                ${[10, 15, 20, 0].map(pts => `
-                                    <button onclick="setTargetScore(${pts})" class="py-1.5 rounded-lg text-[10px] font-black border transition ${state.targetScore === pts ? 'bg-mshOrange text-white border-mshAmber' : 'bg-pitch text-zinc-400 border-white/10'}">
-                                        ${pts === 0 ? '∞ مفتوح' : pts + ' نقطة'}
+                                ${[
+                                    { pts: 10, label: '10 نقاط' },
+                                    { pts: 15, label: '15 نقطة' },
+                                    { pts: 20, label: '20 نقطة' },
+                                    { pts: 0,  label: '∞ مفتوح' }
+                                ].map(opt => `
+                                    <button onclick="setTargetScore(${opt.pts})" class="py-1.5 rounded-xl text-[10px] font-black border transition ${state.targetScore === opt.pts ? 'bg-mshOrange text-white border-mshAmber shadow' : 'bg-pitch text-zinc-300 border-white/10 hover:border-white/25'}">
+                                        ${opt.label}
                                     </button>
                                 `).join('')}
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div class="space-y-1">
-                                <span class="block text-[10px] font-bold text-zinc-400">💣 عدد القنابل (-3ن):</span>
-                                <div class="grid grid-cols-4 gap-1">
-                                    ${[1, 2, 3, 4].map(b => `
-                                        <button onclick="setBombCount(${b})" class="py-1.5 rounded-lg text-[10px] font-black border transition ${state.bombCount === b ? 'bg-bombRed text-white border-red-300' : 'bg-pitch text-zinc-400 border-white/10'}">
-                                            ${b} 💣
-                                        </button>
-                                    `).join('')}
+                            ${activeTeams.length === 2 ? `
+                                <div class="space-y-1">
+                                    <span class="block text-[10px] font-bold text-zinc-400">💣 عدد القنابل (-3ن):</span>
+                                    <div class="grid grid-cols-4 gap-1">
+                                        ${[1, 2, 3, 4].map(b => `
+                                            <button onclick="setBombCount(${b})" class="py-1.5 rounded-lg text-[10px] font-black border transition ${state.bombCount === b ? 'bg-bombRed text-white border-red-300' : 'bg-pitch text-zinc-400 border-white/10'}">
+                                                ${b} 💣
+                                            </button>
+                                        `).join('')}
+                                    </div>
                                 </div>
-                            </div>
+                            ` : `
+                                <div class="space-y-1">
+                                    <span class="block text-[10px] font-bold text-zinc-400">💣 توزيع الفخاخ (${activeTeams.length} فرق):</span>
+                                    <div class="py-1.5 px-2.5 rounded-lg bg-pitch border border-white/10 text-[10px] font-black text-zinc-300 text-center">
+                                        ${activeTeams.length === 3 ? '2 قنبلة 💣 + 2 محايد ▪️' : 'بدون قنابل (16 كارت للفرق)'}
+                                    </div>
+                                </div>
+                            `}
 
                             <div class="space-y-1">
                                 <span class="block text-[10px] font-bold text-zinc-400">⏱️ مؤقت التفكير:</span>
@@ -2391,6 +2576,13 @@
                                     `).join('')}
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-pitch border border-white/10">
+                            <span class="text-[10px] font-bold text-zinc-300">🔄 تدوير الواصف (مايك #1) تلقائياً كل دور:</span>
+                            <button onclick="toggleAutoRotateLeader()" class="px-2.5 py-1 rounded-lg text-[10px] font-black transition ${state.autoRotateLeader ? 'bg-mshOrange text-white' : 'bg-surfaceBtn text-zinc-400'}">
+                                ${state.autoRotateLeader ? '✅ مفعّل' : '⬜ يدوي'}
+                            </button>
                         </div>
                     </div>
 
@@ -2421,32 +2613,39 @@
                     </div>
 
                     <button onclick="startNewGame()" class="w-full py-3 rounded-2xl bg-gradient-to-l from-mshOrange to-mshOrangeDeep hover:brightness-110 text-white text-xs font-black shadow-lg shadow-orange-600/25 transition active:scale-95">
-                        🚀 ابدأ الجيم دلوقتي (6 / 6 / 4)
+                        🚀 ابدأ الجيم دلوقتي ${boardDistLabel}
                     </button>
                 </div>
             ` : `
                 <div class="rounded-2xl bg-elevated/70 border border-white/10 p-3 text-center space-y-1">
                     <div class="text-xs font-black text-mshAmber">⏳ في انتظار صاحب الروم يبدأ الجيم...</div>
-                    <div class="text-[10px] text-zinc-400">الهدف: ${state.targetScore > 0 ? state.targetScore + ' نقطة' : 'مفتوح'} • ${state.bombCount} قنبلة 💣 (-3ن)</div>
+                    <div class="text-[10px] text-zinc-400">نظام ${activeTeams.length} فرق • الهدف: ${state.targetScore > 0 ? state.targetScore + ' نقطة' : 'مفتوح'}</div>
                 </div>
             `;
 
             const sandboxPresetsHtml = state.appMode === 'sandbox' ? `
-                <div class="flex items-center justify-center gap-1.5 pt-1">
+                <div class="flex items-center justify-center gap-1.5 pt-1 flex-wrap">
                     <span class="text-[10px] text-zinc-500 font-bold">اختبار سريع:</span>
                     ${[2, 3, 4].map(n => `
-                        <button onclick="applyPreset(${n})" class="px-2 py-1 rounded-lg bg-surfaceBtn hover:bg-white/10 text-[10px] font-black text-zinc-300 border border-white/10">
+                        <button onclick="applyPreset(${n}, 2)" class="px-2 py-1 rounded-lg bg-surfaceBtn hover:bg-white/10 text-[10px] font-black text-zinc-300 border border-white/10">
                             ${n} ضد ${n}
                         </button>
                     `).join('')}
+                    <button onclick="applyPreset(2, 3)" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-[10px] font-black text-sky-300 border border-sky-400/30">
+                        3 فرق (2×3)
+                    </button>
+                    <button onclick="applyPreset(2, 4)" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-[10px] font-black text-emerald-300 border border-emerald-400/30">
+                        4 فرق (2×4)
+                    </button>
                 </div>
             ` : '';
 
+            const teamsGridCls = activeTeams.length <= 2 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2';
+
             return `
                 <div class="space-y-3">
-                    <div class="grid grid-cols-2 gap-2.5">
-                        ${renderTeamColumn('A')}
-                        ${renderTeamColumn('B')}
+                    <div class="grid ${teamsGridCls} gap-2.5">
+                        ${activeTeams.map(tKey => renderTeamColumn(tKey)).join('')}
                     </div>
                     ${benchHtml}
                     ${hostSettingsHtml}
@@ -2465,9 +2664,12 @@
             const isBlur = amIActiveGuesser && state.activeSabotageEffect === 'blur';
             const isMutedLeader = amIActiveLeader && state.activeSabotageEffect === 'mute';
             const isPanicTimer = amIActiveGuesser && state.activeSabotageEffect === 'timer';
+            const isUrgentClock = state.turnTimeLimit > 0 && state.turnTimeLeft > 0 && state.turnTimeLeft <= 5 && state.phase !== 'turnTransition';
             const canSeePeek = amIOpponent && state.activeSabotageEffect === 'peek' && state.peekCallerTeam === player.team;
 
             const canTapCards = state.phase === 'guessing' && amIActiveGuesser;
+            const guessers = state.players.filter(p => p.team === state.activeTeam && p.slot >= 2).sort((a, b) => a.slot - b.slot);
+            const votesMap = state.cardVotes || {};
 
             const orderedCards = state.displayOrder
                 .map(id => state.grid.find(c => c.id === id))
@@ -2475,44 +2677,44 @@
 
             const cardsHtml = orderedCards.map(card => {
                 const isJustRevealed = state.lastRevealedCardId === card.id;
-                const isNominated = !card.revealed && state.nominatedCardId === card.id;
-                const nominator = isNominated ? state.players.find(p => p.id === state.nominatedByPlayerId) : null;
+                const voters = !card.revealed ? guessers.filter(g => votesMap[g.id] === card.id) : [];
+                const hasVotes = voters.length > 0;
+                const isGolden = card.id === state.goldenCardId;
+                const showGoldenVisual = card.revealed && isGolden;
                 const isPeeked = canSeePeek && state.peekCardId === card.id && !card.revealed;
 
                 let ownerChip = '';
                 let secretClass = 'border-white/10 bg-elevated';
                 let revealedClass = 'border-neutralCard bg-neutralCard';
                 let revealedTextClass = 'text-white';
+                let chipBg = 'bg-black/75 text-white';
 
-                if (card.owner === 'A') {
-                    ownerChip = `🟠 ${escapeHtml(state.teamNames.A.slice(0, 8))}`;
-                    secretClass = 'border-teamA/90 bg-teamA/20';
-                    revealedClass = 'border-teamA bg-gradient-to-br from-mshOrange to-mshOrangeDeep';
-                    revealedTextClass = 'text-white';
-                } else if (card.owner === 'B') {
-                    ownerChip = `⚪ ${escapeHtml(state.teamNames.B.slice(0, 8))}`;
-                    secretClass = 'border-teamB/85 bg-teamB/15';
-                    revealedClass = 'border-white bg-teamB';
-                    revealedTextClass = 'text-pitch';
+                if (ALL_TEAM_KEYS.includes(card.owner)) {
+                    const tMeta = TEAM_META[card.owner];
+                    const tShort = escapeHtml((state.teamNames[card.owner] || tMeta.defaultName).slice(0, 8));
+                    ownerChip = showGoldenVisual ? `⚡${tMeta.icon} ذهبي +2` : `${tMeta.icon} ${tShort}`;
+                    secretClass = tMeta.secretClass;
+                    revealedClass = showGoldenVisual ? tMeta.revealedGoldenClass : tMeta.revealedClass;
+                    revealedTextClass = tMeta.revealedTextClass;
+                    chipBg = tMeta.chipBg;
                 } else if (card.owner === 'neutral') {
                     ownerChip = '▪️ محايد';
-                    secretClass = 'border-dashed border-zinc-600 bg-neutralCard/75';
-                    revealedClass = 'border-dashed border-zinc-600 bg-neutralCard opacity-80';
-                    revealedTextClass = 'text-zinc-400';
-                } else if (card.owner === 'bomb') {
-                    ownerChip = '💣 قنبلة';
+                    secretClass = 'border-zinc-500/60 bg-neutralCard/70';
+                    revealedClass = 'border-zinc-500 bg-neutralCard';
+                    revealedTextClass = 'text-zinc-200';
+                } else {
+                    ownerChip = '💣 قنبلة (-3)';
                     secretClass = 'border-bombRed bomb-card-bg';
                     revealedClass = 'border-bombRed bomb-card-bg';
                     revealedTextClass = 'text-white';
                 }
 
                 if (card.revealed) {
-                    const chipBg = card.owner === 'B' ? 'bg-pitch text-white' : 'bg-black/75 text-white';
                     return `
                         <div class="${isJustRevealed ? 'card-revealed-anim' : ''} rounded-xl border-2 p-1 min-h-[58px] flex flex-col items-center justify-between text-center ${revealedClass}">
                             <span class="text-[7px] font-black px-1 rounded ${chipBg} truncate max-w-full">${ownerChip}</span>
                             <span class="text-[10px] font-black ${revealedTextClass} leading-tight my-auto line-clamp-2">${escapeHtml(card.title)}</span>
-                            <span class="text-[9px] leading-none">${card.emoji}</span>
+                            <span class="text-[9px] leading-none">${showGoldenVisual ? '⚡' : card.emoji}</span>
                         </div>
                     `;
                 }
@@ -2523,24 +2725,151 @@
 
                 const showOwnerInfo = canSeeSecret || isPeeked;
 
-                const topTag = isNominated
-                    ? `<span class="text-[7px] font-black px-1 rounded bg-mshOrange text-white truncate max-w-full">👆 ${escapeHtml(nominator?.name || 'مرشح')}</span>`
+                const voterBadges = hasVotes ? `
+                    <div class="flex items-center justify-center gap-0.5 flex-wrap max-w-full">
+                        ${voters.map(v => `<span class="text-[6.5px] font-black px-1 rounded bg-mshOrange text-white leading-tight truncate max-w-[46px]">${escapeHtml(v.name)}</span>`).join('')}
+                    </div>
+                ` : '';
+
+                const topTag = hasVotes
+                    ? voterBadges
                     : (showOwnerInfo
                         ? `<span class="text-[7px] font-black px-1 rounded bg-black/70 text-white truncate max-w-full">${isPeeked ? '👁️ ' : ''}${ownerChip}</span>`
                         : `<span class="text-[8px] opacity-65">${card.isCustom ? '👑 شلة' : card.emoji}</span>`);
 
-                const bottomTag = isNominated && amIActiveGuesser
-                    ? `<span class="text-[7px] font-black text-mshAmber leading-none">دوس تاني للتأكيد</span>`
+                const bottomTag = hasVotes
+                    ? `<span class="text-[7px] font-black text-mshAmber leading-none">🗳️ ${voters.length}/${guessers.length}</span>`
                     : `<span class="h-1"></span>`;
 
                 return `
-                    <button onclick="handleCardClick(${card.id}, ${player.id})" class="rounded-xl border-2 p-1 min-h-[58px] flex flex-col items-center justify-between text-center transition relative ${showOwnerInfo ? secretClass : 'border-white/10 bg-elevated'} ${tapCls} ${isNominated ? 'card-nominated' : ''} ${isPeeked ? 'ring-2 ring-mshAmber' : ''}">
+                    <button onclick="handleCardClick(${card.id}, ${player.id})" class="rounded-xl border-2 p-1 min-h-[58px] flex flex-col items-center justify-between text-center transition relative ${showOwnerInfo ? secretClass : 'border-white/10 bg-elevated'} ${tapCls} ${hasVotes ? 'card-nominated' : ''} ${isPeeked ? 'ring-2 ring-mshAmber' : ''}">
                         ${topTag}
-                        <span class="${isNominated ? 'text-[11px] text-mshAmber' : 'text-[10px] text-white'} font-black leading-tight my-auto line-clamp-2">${escapeHtml(card.title)}</span>
+                        <span class="${hasVotes ? 'text-[11px] text-mshAmber' : 'text-[10px] text-white'} font-black leading-tight my-auto line-clamp-2">${escapeHtml(card.title)}</span>
                         ${bottomTag}
                     </button>
                 `;
             }).join('');
+
+            // Bottom Control Dock
+            const remainingMyCards = state.grid.filter(c => c.owner === state.activeTeam && !c.revealed).length;
+            const maxWager = Math.min(getMaxWagerForMode(), Math.max(1, remainingMyCards));
+            const teammates = state.players.filter(p => p.team === player.team && p.id !== player.id);
+
+            let bottomDock = '';
+            if (state.phase === 'turnTransition') {
+                bottomDock = `
+                    <div class="rounded-2xl bg-elevated border border-mshOrange/40 p-2.5 text-center text-xs font-black text-mshAmber animate-pulse">
+                        ⏳ جاري تجهيز لوحة الكروت الجديدة للفريق التالي...
+                    </div>
+                `;
+            } else if (amIActiveLeader && state.phase === 'wagering') {
+                const wagerNums = Array.from({ length: maxWager }, (_, i) => i + 1);
+                const colsCls = wagerNums.length <= 4 ? 'grid-cols-4' : 'grid-cols-6';
+                const swapBar = teammates.length > 0 ? `
+                    <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-white/10 flex-wrap">
+                        <span class="text-[10px] font-bold text-zinc-400">🔄 تسليم المايك #1 لزميلك:</span>
+                        <div class="flex items-center gap-1 flex-wrap">
+                            ${teammates.map(tm => `
+                                <button onclick="swapLeaderWithMember('${player.team}', ${tm.id})" class="px-2 py-0.5 rounded-lg bg-surfaceBtn hover:bg-mshOrange text-[10px] font-black text-zinc-200 hover:text-white border border-white/10 transition">
+                                    👑 ${escapeHtml(tm.name)}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : '';
+
+                bottomDock = `
+                    <div class="rounded-2xl bg-elevated/95 border border-mshOrange/40 p-2.5 space-y-2">
+                        <div class="flex items-center justify-between gap-1 flex-wrap">
+                            <span class="text-[11px] font-black text-white">🎙️ اختر عدد الكروت اللي بتراهن عليها (قول الكلمة صوت أو اكتبها):</span>
+                            <span class="text-[10px] font-black text-mshAmber">${state.pendingWager ? `المكافأة: +${getWagerReward(state.pendingWager)} نقاط${isDoubleRound() ? ' 🔥×2' : ''}` : 'اختر العدد'}</span>
+                        </div>
+                        <div class="grid ${colsCls} gap-1">
+                            ${wagerNums.map(n => `
+                                <button onclick="selectWager(${n})" class="py-1.5 rounded-xl border text-center transition ${state.pendingWager === n ? 'bg-mshOrange border-mshAmber text-white shadow' : 'bg-pitch border-white/10 text-zinc-300 hover:border-white/30'}">
+                                    <div class="text-xs font-black leading-none">${n}</div>
+                                    <div class="text-[8px] opacity-85">+${getWagerReward(n)}ن</div>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="flex gap-1.5">
+                            <input type="text" maxlength="22" value="${escapeHtml(state.pendingClueWord)}" oninput="updatePendingClue(this.value)" placeholder="الكلمة المفتاحية (اختياري لو هتقولها صوت)..." class="flex-1 bg-pitch border border-white/15 focus:border-mshOrange rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                            <button onclick="confirmWager()" class="px-4 py-2 rounded-xl ${state.pendingWager ? 'bg-gradient-to-l from-mshOrange to-mshOrangeDeep text-white shadow' : 'bg-surfaceBtn text-zinc-500 cursor-not-allowed'} text-xs font-black transition active:scale-95 shrink-0">
+                                ✅ تثبيت الرهان
+                            </button>
+                        </div>
+                        ${swapBar}
+                    </div>
+                `;
+            } else if (amIActiveLeader && state.phase === 'guessing') {
+                const pendingFoulBanner = (state.pendingFoul && state.pendingFoul.targetTeam === player.team) ? `
+                    <div class="rounded-xl bg-bombRed/20 border-2 border-bombRed p-2 space-y-1.5 text-center">
+                        <div class="text-[11px] font-black text-white">🚨 فريق ${escapeHtml(state.teamNames[state.pendingFoul.callerTeam])} بيطالب بمخالفة عليك! موافق؟</div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="respondToFoul(true)" class="py-1.5 rounded-lg bg-bombRed text-white text-[10px] font-black">✅ موافق (إلغاء الدور)</button>
+                            <button onclick="respondToFoul(false)" class="py-1.5 rounded-lg bg-surfaceBtn text-zinc-200 text-[10px] font-black">❌ رفض وكمل اللعب</button>
+                        </div>
+                    </div>
+                ` : '';
+
+                bottomDock = `
+                    <div class="rounded-2xl bg-elevated/95 border border-white/15 p-2.5 space-y-1.5">
+                        ${pendingFoulBanner}
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-black text-mshAmber">🤐 التزم الصمت! التقدم: (${state.guessesMadeInTurn}/${state.confirmedWager})</span>
+                            <span class="text-[10px] font-bold text-zinc-400">المكافأة: +${getWagerReward(state.confirmedWager)} نقاط</span>
+                        </div>
+                    </div>
+                `;
+            } else if (amIActiveGuesser && state.phase === 'wagering') {
+                bottomDock = `
+                    <div class="rounded-2xl bg-elevated/90 border border-white/10 p-2.5 text-center text-xs font-bold text-zinc-300">
+                        ⏳ التيم ليدر بتاعك بيفكر في الكلمة والرهان... استعد للتصويت!
+                    </div>
+                `;
+            } else if (amIActiveGuesser && state.phase === 'guessing') {
+                const clueLabel = state.confirmedClueWord ? `«${escapeHtml(state.confirmedClueWord)}»` : '🎙️ تلميح صوتي في المكالمة';
+                const votePrompt = guessers.length > 1
+                    ? `🗳️ لازم كل المخمّنين (${guessers.length}) يتفقوا ويصوّتوا على نفس الكارت عشان يتفتح!`
+                    : `👆 اضغط على الكارت لترشيحه واضغط تاني لتأكيد الفتح!`;
+
+                bottomDock = `
+                    <div class="rounded-2xl bg-elevated/95 border border-mshOrange/50 p-2.5 space-y-1">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="text-xs font-black text-white">الكلمة: <span class="text-mshAmber">${clueLabel}</span></span>
+                            <span class="px-2 py-0.5 rounded-lg bg-mshOrange/20 text-mshAmber text-[10px] font-black">المطلوب: ${state.guessesMadeInTurn} / ${state.confirmedWager} (+${getWagerReward(state.confirmedWager)}ن)</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-zinc-300">${votePrompt}</div>
+                    </div>
+                `;
+            } else if (amIOpponent) {
+                const canSabotage = !state.sabotageUsed[player.team];
+                const canCallFoul = state.phase === 'guessing' && !state.pendingFoul;
+                const activeMeta = TEAM_META[state.activeTeam] || TEAM_META.A;
+                const statusLine = state.phase === 'wagering'
+                    ? `⏳ ${activeMeta.icon} ${escapeHtml(state.teamNames[state.activeTeam])} بيجهّزوا الرهان...`
+                    : `👀 ${activeMeta.icon} ${escapeHtml(state.teamNames[state.activeTeam])} بيخمّنوا (${state.guessesMadeInTurn}/${state.confirmedWager})`;
+
+                bottomDock = `
+                    <div class="rounded-2xl bg-elevated/95 border border-white/15 p-2.5 space-y-2">
+                        <div class="text-[11px] font-black text-zinc-200 text-center">${statusLine}</div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="openSabotageModal('${player.team}')" ${canSabotage ? '' : 'disabled'} class="py-2 px-2 rounded-xl text-[11px] font-black transition ${canSabotage ? 'bg-gradient-to-l from-mshOrange to-mshOrangeDeep text-white shadow active:scale-95' : 'bg-surfaceBtn text-zinc-500 cursor-not-allowed'}">
+                                ${canSabotage ? '😈 كارت رخامة (1 متاح)' : '😈 تم استخدام الرخامة'}
+                            </button>
+                            <button onclick="openFoulModal('${player.team}')" ${canCallFoul ? '' : 'disabled'} class="py-2 px-2 rounded-xl text-[11px] font-black transition ${canCallFoul ? 'bg-bombRed/20 hover:bg-bombRed border border-bombRed text-bombRed hover:text-white active:scale-95' : 'bg-surfaceBtn text-zinc-500 cursor-not-allowed'}">
+                                🚨 مخالفة على الواصف
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                bottomDock = `
+                    <div class="rounded-2xl bg-elevated/80 border border-white/10 p-2 text-center text-[11px] font-bold text-zinc-400">
+                        👀 أنت في وضع المشاهدة من قائمة الانتظار
+                    </div>
+                `;
+            }
 
             const sabotageAlert = ((amIActiveGuesser || isMutedLeader || canSeePeek) && state.activeSabotageEffect) ? `
                 <div class="bg-bombRed/20 border border-bombRed text-white rounded-xl px-2.5 py-1 text-[10px] font-black flex items-center justify-between animate-pulse">
@@ -2549,215 +2878,101 @@
                 </div>
             ` : '';
 
-            // Bottom Dock per role & phase
-            let bottomDock = '';
-            const remMine = state.grid.filter(c => c.owner === state.activeTeam && !c.revealed).length;
+            const doubleRoundBanner = isDoubleRound() ? `
+                <div class="bg-gradient-to-l from-mshOrange/25 via-amber-500/20 to-mshOrange/25 border border-mshAmber rounded-xl px-3 py-1 text-center text-[11px] font-black text-mshAmber shadow">
+                    🔥 جولة الدبل (الجولة ${state.roundNumber}) — كل نقاط الرهان والبونص مضروبة ×2! 🔥
+                </div>
+            ` : '';
 
-            if (state.phase === 'turnTransition') {
-                bottomDock = `
-                    <div class="rounded-2xl bg-elevated border border-white/10 p-2.5 text-center text-xs font-black text-mshAmber">
-                        ⏳ جاري نقل الدور للفريق المنافس...
+            const soundboardBar = `
+                <div class="flex items-center justify-between gap-1.5 pt-0.5">
+                    <span class="text-[9px] font-black text-zinc-500 shrink-0">📢 تحفيل:</span>
+                    <div class="grid grid-cols-4 gap-1 flex-1">
+                        ${SOUNDBOARD_ITEMS.map(sb => `
+                            <button onclick="triggerSoundboard('${sb.id}', ${player.id})" class="py-1 px-1.5 rounded-lg bg-surfaceBtn hover:bg-white/10 border border-white/10 text-[10px] font-black text-zinc-200 transition active:scale-95 truncate">
+                                ${sb.label}
+                            </button>
+                        `).join('')}
                     </div>
-                `;
-            } else if (state.phase === 'wagering') {
-                if (amIActiveLeader) {
-                    const teammates = state.players.filter(p => p.team === player.team && p.slot > 1).sort((a, b) => a.slot - b.slot);
-                    const swapLeaderHtml = teammates.length > 0 ? `
-                        <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-white/10 flex-wrap">
-                            <span class="text-[10px] font-bold text-zinc-400">🔄 تسليم المايك #1 لزميلك:</span>
-                            <div class="flex items-center gap-1 flex-wrap">
-                                ${teammates.map(tm => `
-                                    <button onclick="swapLeaderWithMember('${player.team}', ${tm.id})" class="px-2 py-0.5 rounded-lg bg-surfaceBtn hover:bg-mshOrange/20 border border-white/15 hover:border-mshOrange text-[10px] font-black text-zinc-200 transition">
-                                        🎙️ ${escapeHtml(tm.name)}
-                                    </button>
-                                `).join('')}
-                            </div>
-                        </div>
-                    ` : '';
-
-                    const maxWager = Math.max(1, Math.min(6, remMine));
-                    const wagerBtns = Array.from({ length: maxWager }, (_, i) => i + 1).map(w => {
-                        const sel = state.pendingWager === w;
-                        const rew = getWagerReward(w);
-                        return `
-                            <button onclick="selectPendingWager(${w})" class="py-1.5 px-1 rounded-xl border text-center transition ${sel ? 'bg-mshOrange border-mshAmber text-white shadow' : 'bg-pitch border-white/10 text-zinc-300 hover:border-mshOrange'}">
-                                <div class="text-xs font-black">${w}</div>
-                                <div class="text-[8px] opacity-85">+${rew}ن</div>
-                            </button>
-                        `;
-                    }).join('');
-
-                    bottomDock = `
-                        <div class="rounded-2xl bg-elevated border border-mshOrange/40 p-2.5 space-y-2">
-                            <div class="flex items-center justify-between text-[10px]">
-                                <span class="font-black text-mshAmber">🎙️ دورك: اكتب كلمة واحدة وحدد الرهان</span>
-                                <span class="text-zinc-400">متبقي لكم: ${remMine} كارت</span>
-                            </div>
-                            <input type="text" maxlength="24" value="${escapeHtml(state.pendingClueWord)}" oninput="updatePendingClue(this.value)" placeholder="الكلمة المفتاحية (كلمة واحدة فقط)..." class="w-full bg-pitch border border-white/15 focus:border-mshOrange rounded-xl px-3 py-2 text-xs font-black text-white outline-none">
-                            <div class="grid gap-1" style="grid-template-columns: repeat(${maxWager}, minmax(0, 1fr));">${wagerBtns}</div>
-                            <button onclick="lockInWager()" class="w-full py-2.5 rounded-xl bg-gradient-to-l from-mshOrange to-mshOrangeDeep text-white text-xs font-black shadow-md active:scale-95">
-                                ✅ ثبّت الرهان وابدأ التخمين
-                            </button>
-                            ${swapLeaderHtml}
-                        </div>
-                    `;
-                } else {
-                    const leader = state.players.find(p => p.team === state.activeTeam && p.slot === 1);
-                    bottomDock = `
-                        <div class="rounded-2xl bg-elevated border border-white/10 p-3 text-center space-y-1">
-                            <div class="text-xs font-black text-white">🎙️ (${escapeHtml(leader?.name || 'الواصف')}) يفكر في الكلمة والرهان...</div>
-                            <div class="text-[10px] text-zinc-400">استعدوا أول ما الكلمة تظهر!</div>
-                        </div>
-                    `;
-                }
-            } else if (state.phase === 'guessing') {
-                const clueBanner = `
-                    <div class="flex items-center justify-between gap-2 bg-pitch px-3 py-1.5 rounded-xl border border-mshOrange/40">
-                        <div>
-                            <span class="text-[9px] text-zinc-400 font-bold block">الكلمة المفتاحية:</span>
-                            <span class="text-sm font-black text-mshAmber">«${escapeHtml(state.confirmedClueWord)}»</span>
-                        </div>
-                        <div class="text-left">
-                            <span class="text-[9px] text-zinc-400 font-bold block">التقدم في الرهان:</span>
-                            <span class="text-xs font-black text-white">${state.guessesMadeInTurn} / ${state.confirmedWager} كارت</span>
-                        </div>
-                    </div>
-                `;
-
-                if (amIActiveGuesser) {
-                    const nominatedCard = state.nominatedCardId !== null
-                        ? state.grid.find(c => c.id === state.nominatedCardId)
-                        : null;
-
-                    const actionRow = nominatedCard ? `
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button onclick="confirmNominatedCard(${player.id})" class="col-span-2 py-2.5 rounded-xl bg-mshOrange hover:brightness-110 text-white text-xs font-black shadow animate-pulse">
-                                ✅ تأكيد فتح «${escapeHtml(nominatedCard.title)}»
-                            </button>
-                            <button onclick="cancelNomination()" class="py-2.5 rounded-xl bg-surfaceBtn text-zinc-300 text-xs font-black">
-                                إلغاء
-                            </button>
-                        </div>
-                    ` : `
-                        <div class="text-center text-[10px] text-zinc-400 font-bold py-1">
-                            👆 اضغط على الكارت لترشيحه وتكبيره، ثم اضغط مرة تانية للتأكيد (باقي ${state.confirmedWager - state.guessesMadeInTurn} كروت)
-                        </div>
-                    `;
-
-                    bottomDock = `
-                        <div class="rounded-2xl bg-elevated border border-mshOrange/40 p-2.5 space-y-2">
-                            ${clueBanner}
-                            ${actionRow}
-                        </div>
-                    `;
-                } else if (amIActiveLeader) {
-                    const foulApprovalBox = (state.pendingFoul && state.pendingFoul.targetTeam === player.team) ? `
-                        <div class="rounded-xl bg-bombRed/20 border-2 border-bombRed p-2.5 space-y-2 text-center animate-pulse">
-                            <div class="text-xs font-black text-white">🚨 الفريق المنافس يطلب مخالفة على دورك!</div>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <button onclick="respondToFoul(true)" class="py-2 rounded-lg bg-bombRed text-white text-xs font-black">✅ موافق (إلغاء الدور)</button>
-                                <button onclick="respondToFoul(false)" class="py-2 rounded-lg bg-surfaceBtn text-zinc-200 text-xs font-black">❌ رفض</button>
-                            </div>
-                        </div>
-                    ` : `
-                        <div class="text-center text-[10px] font-black text-bombRed">
-                            🤐 التزم الصمت التام! ممنوع أي تلميح أو رد فعل أثناء تخمين فريقك
-                        </div>
-                    `;
-
-                    bottomDock = `
-                        <div class="rounded-2xl bg-elevated border border-white/10 p-2.5 space-y-1.5">
-                            ${clueBanner}
-                            ${foulApprovalBox}
-                        </div>
-                    `;
-                } else if (amIOpponent) {
-                    const sabUsed = state.sabotageUsed[player.team];
-                    const foulPending = Boolean(state.pendingFoul);
-                    bottomDock = `
-                        <div class="rounded-2xl bg-elevated border border-white/10 p-2.5 space-y-2">
-                            ${clueBanner}
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <button onclick="openSabotageModal('${player.team}')" ${sabUsed ? 'disabled' : ''} class="py-2 rounded-xl text-xs font-black border transition ${sabUsed ? 'bg-pitch border-white/5 text-zinc-600 cursor-not-allowed' : 'bg-mshOrange/20 hover:bg-mshOrange/30 border-mshOrange text-mshAmber'}">
-                                    ${sabUsed ? '😈 الرخامة استُخدمت' : '😈 كارت الرخامة'}
-                                </button>
-                                <button onclick="openFoulModal('${player.team}')" ${foulPending ? 'disabled' : ''} class="py-2 rounded-xl border text-xs font-black transition ${foulPending ? 'bg-pitch border-white/5 text-zinc-500 cursor-not-allowed' : 'bg-bombRed/20 hover:bg-bombRed/30 border-bombRed/60 text-bombRed'}">
-                                    ${foulPending ? '⏳ بانتظار التيم ليدر' : '🚨 مخالفة (إلغاء الدور)'}
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }
-            }
+                </div>
+            `;
 
             return `
                 <div class="space-y-2">
+                    ${doubleRoundBanner}
                     ${sabotageAlert}
-                    <div class="relative rounded-2xl overflow-hidden ${isPanicTimer ? 'ring-2 ring-bombRed' : ''}">
+                    <div class="relative rounded-2xl overflow-hidden border ${isPanicTimer || isUrgentClock ? 'urgent-pulse-frame' : 'border-transparent'}">
                         <div class="grid grid-cols-4 gap-1.5 ${isBlur ? 'sabotage-blur-shake' : ''}">
                             ${cardsHtml}
                         </div>
                     </div>
                     ${bottomDock}
+                    ${soundboardBar}
                 </div>
             `;
         }
 
-        function renderVictoryView(player) {
-            const winName = state.winnerTeam ? state.teamNames[state.winnerTeam] : 'الفريق الفائز';
-            const isWinA = state.winnerTeam === 'A';
+        function computeMvpAwards() {
+            const playersWithStats = state.players.map(p => ({
+                ...p,
+                stat: state.playerStats[p.id] || { correct: 0, mistakes: 0, sabotages: 0, maxWagerWon: 0 }
+            }));
 
-            // Compute Fun Awards
-            let topWagerPlayer = null, topWagerVal = 0;
-            let topSabPlayer = null, topSabVal = 0;
-            let topMistakePlayer = null, topMistakeVal = 0;
-            let topSniperPlayer = null, topSniperVal = 0;
+            const betKing = [...playersWithStats].sort((a, b) => b.stat.maxWagerWon - a.stat.maxWagerWon)[0];
+            const sniper = [...playersWithStats].sort((a, b) => b.stat.correct - a.stat.correct)[0];
+            const troll = [...playersWithStats].sort((a, b) => b.stat.sabotages - a.stat.sabotages)[0];
+            const disaster = [...playersWithStats].sort((a, b) => b.stat.mistakes - a.stat.mistakes)[0];
 
-            state.players.forEach(p => {
-                const st = state.playerStats[p.id] || {};
-                if ((st.maxWagerWon || 0) > topWagerVal) { topWagerVal = st.maxWagerWon; topWagerPlayer = p; }
-                if ((st.sabotages || 0) > topSabVal) { topSabVal = st.sabotages; topSabPlayer = p; }
-                if ((st.mistakes || 0) > topMistakeVal) { topMistakeVal = st.mistakes; topMistakePlayer = p; }
-                if ((st.correct || 0) > topSniperVal) { topSniperVal = st.correct; topSniperPlayer = p; }
-            });
-
-            const awards = [
-                { icon: '👑', title: 'ملك الرهانات', name: topWagerPlayer ? `${topWagerPlayer.name} (${topWagerVal} كروت)` : 'لا يوجد' },
-                { icon: '🎯', title: 'قناص الشلة', name: topSniperPlayer ? `${topSniperPlayer.name} (${topSniperVal} صح)` : 'لا يوجد' },
-                { icon: '😈', title: 'أرخم لاعب', name: topSabPlayer ? `${topSabPlayer.name}` : 'لعب نظيف' },
-                { icon: '💀', title: 'اللي لبّس الفريق', name: topMistakePlayer ? `${topMistakePlayer.name}` : 'مفيش أخطاء' }
+            return [
+                { icon: '👑', title: 'ملك الرهانات', name: betKing && betKing.stat.maxWagerWon > 0 ? `${betKing.name} (رهان ${betKing.stat.maxWagerWon})` : 'مفيش رهانات كبيرة' },
+                { icon: '🎯', title: 'قناص الشلة', name: sniper && sniper.stat.correct > 0 ? `${sniper.name} (${sniper.stat.correct} كروت)` : 'لسه بنسخّن' },
+                { icon: '😈', title: 'أرخم لاعب', name: troll && troll.stat.sabotages > 0 ? `${troll.name} (كارت الرخامة)` : 'لعب نظيف 100%' },
+                { icon: '💀', title: 'اللي لبّس الفريق', name: disaster && disaster.stat.mistakes > 0 ? `${disaster.name} (${disaster.stat.mistakes} كوارث)` : 'محدش لبّس حد' }
             ];
+        }
+
+        function renderVictoryView(player) {
+            const winMeta = TEAM_META[state.winnerTeam] || TEAM_META.A;
+            const winnerName = state.teamNames[state.winnerTeam] || winMeta.defaultName;
+            const awards = computeMvpAwards();
+            const isHostOrSandbox = player.isHost || state.appMode === 'sandbox';
 
             return `
-                <div class="text-center space-y-3 py-2">
+                <div class="space-y-3 text-center py-2">
                     <div class="text-4xl">🏆</div>
                     <div>
-                        <span class="px-3 py-1 rounded-full text-xs font-black ${isWinA ? 'bg-mshOrange text-white' : 'bg-teamB text-pitch'}">
-                            فوز ${escapeHtml(winName)}!
-                        </span>
-                        <p class="text-xs text-zinc-300 font-bold mt-2 leading-relaxed">${escapeHtml(state.victoryReason)}</p>
+                        <div class="text-xs font-black text-mshAmber">انتهى التحدي! الفائز هو</div>
+                        <h2 class="text-xl font-black text-white mt-0.5">${winMeta.icon} ${escapeHtml(winnerName)}</h2>
+                        <p class="text-xs text-zinc-300 mt-1">${escapeHtml(state.victoryReason)}</p>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-1.5 text-right pt-1">
+                    <div class="grid grid-cols-2 gap-2 text-right">
                         ${awards.map(a => `
-                            <div class="rounded-xl bg-elevated border border-white/10 p-2">
-                                <div class="text-[10px] text-mshAmber font-black">${a.icon} ${a.title}</div>
-                                <div class="text-xs text-white font-bold truncate">${escapeHtml(a.name)}</div>
+                            <div class="rounded-2xl bg-elevated border border-white/10 p-2.5">
+                                <div class="text-[10px] font-black text-mshOrange">${a.icon} ${a.title}</div>
+                                <div class="text-xs font-black text-white truncate mt-0.5">${escapeHtml(a.name)}</div>
                             </div>
                         `).join('')}
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2 pt-2">
-                        <button onclick="resetToLobby()" class="py-2.5 rounded-xl bg-surfaceBtn hover:bg-white/10 text-white text-xs font-black border border-white/15">
-                            🏠 تعديل الفرق
-                        </button>
-                        <button onclick="startNewGame()" class="py-2.5 rounded-xl bg-gradient-to-l from-mshOrange to-mshOrangeDeep text-white text-xs font-black shadow-lg">
-                            🔄 جيم جديد فوراً
-                        </button>
-                    </div>
+                    ${isHostOrSandbox ? `
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="startNewGame()" class="py-2.5 rounded-xl bg-gradient-to-l from-mshOrange to-mshOrangeDeep text-white text-xs font-black shadow-lg">
+                                🔄 جيم جديد بنفس الفرق
+                            </button>
+                            <button onclick="resetToLobby()" class="py-2.5 rounded-xl bg-surfaceBtn hover:bg-white/10 border border-white/15 text-white text-xs font-black">
+                                🏠 تغيير الفرق في اللوبي
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="text-xs font-bold text-zinc-400">⏳ في انتظار صاحب الروم يبدأ جيم جديد...</div>
+                    `}
                 </div>
             `;
         }
+
+        // Boot initial landing screen
+        updateLiveLog(state.liveLog);
     </script>
 </body>
 </html>
