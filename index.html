@@ -144,7 +144,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="onlineServerBadge" class="px-2.5 py-0.5 rounded-full bg-elevated border border-white/10 text-[9px] font-black text-zinc-400">⏳ جاري الاتصال بالسيرفر...</span>
-                        <button onclick="openRulesModal()" class="text-[11px] font-black text-mshAmber hover:underline">📖 قوانين MSH</button>
+                        <button onclick="openRulesModal()" class="text-[11px] font-black text-mshAmber hover:underline">📖 قوانين وطريقة اللعب</button>
                     </div>
                 </div>
 
@@ -217,8 +217,9 @@
                     <button id="btnToggleSound" onclick="toggleSound()" class="w-8 h-8 rounded-xl bg-elevated hover:bg-surfaceBtn border border-white/10 text-xs flex items-center justify-center" title="تشغيل/كتم الصوت">
                         🔊
                     </button>
-                    <button onclick="openRulesModal()" class="w-8 h-8 rounded-xl bg-elevated hover:bg-surfaceBtn border border-white/10 text-xs font-black text-mshAmber flex items-center justify-center" title="القوانين">
-                        ؟
+                    <button onclick="openRulesModal()" class="px-2.5 h-8 rounded-xl bg-elevated hover:bg-surfaceBtn border border-mshOrange/40 text-[11px] font-black text-mshAmber flex items-center justify-center gap-1" title="القوانين وطريقة اللعب">
+                        <span>📖</span>
+                        <span class="hidden sm:inline">القوانين</span>
                     </button>
                     <button onclick="resetToLobby()" class="px-2.5 py-1.5 rounded-xl bg-surfaceBtn hover:bg-white/10 border border-white/10 text-[11px] font-black text-zinc-200">
                         🏠 اللوبي
@@ -245,7 +246,7 @@
     </div>
 
     <!-- =====================================================================
-         3. MODALS (SABOTAGE, FOUL, RULES)
+         3. MODALS (SABOTAGE, FOUL, COMPLETE RULES & HOW TO PLAY)
     ====================================================================== -->
     <!-- Sabotage Modal -->
     <div id="sabotageModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -291,32 +292,114 @@
     <div id="foulModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="saas-panel border-2 border-bombRed/70 rounded-3xl max-w-sm w-full p-4 space-y-3 text-center">
             <div class="text-3xl">🚨</div>
-            <h3 class="text-base font-black text-white">تأكيد مخالفة على الواصف؟</h3>
+            <h3 class="text-base font-black text-white">طلب مخالفة على الواصف؟</h3>
             <p class="text-xs text-zinc-300 leading-relaxed">
-                إذا نطق الواصف كلمة موجودة داخل الشبكة أو أشار باليد/الصوت، تُلغى نقاط دوره فوراً وتُمنح <strong class="text-mshAmber">+2 نقطة جزائية</strong> لفريقكم!
+                سيتم إرسال طلب المخالفة إلى <strong class="text-mshAmber">تيم ليدر الفريق المنافس</strong> للموافقة؛ وعند الموافقة يُلغى دورهم فوراً بـ <strong class="text-white">0 نقاط</strong> للطرفين.
             </p>
             <div class="grid grid-cols-2 gap-2 pt-1">
                 <button onclick="closeFoulModal()" class="py-2.5 rounded-xl bg-surfaceBtn text-zinc-300 text-xs font-black">إلغاء</button>
-                <button onclick="confirmFoulPenalty()" class="py-2.5 rounded-xl bg-bombRed text-white text-xs font-black shadow-lg">🚨 احتسب المخالفة</button>
+                <button onclick="requestFoulPenalty()" class="py-2.5 rounded-xl bg-bombRed text-white text-xs font-black shadow-lg">🚨 أرسل طلب المخالفة</button>
             </div>
         </div>
     </div>
 
-    <!-- Rules Modal -->
-    <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="saas-panel border border-mshOrange/50 rounded-3xl max-w-md w-full p-5 space-y-3">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-black text-mshAmber">📖 قوانين لعبة MSH</h3>
-                <button onclick="closeRulesModal()" class="w-7 h-7 rounded-full bg-surfaceBtn text-zinc-300 font-black">✕</button>
+    <!-- Comprehensive Rules & How To Play Modal -->
+    <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="saas-panel border border-mshOrange/50 rounded-3xl max-w-xl w-full p-4 sm:p-5 flex flex-col max-h-[88vh]">
+            <!-- Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📖</span>
+                    <div>
+                        <h3 class="text-base font-black text-mshAmber">دليل قوانين وطريقة لعب MSH</h3>
+                        <p class="text-[10px] text-zinc-400 font-bold">اقرأ الشرح السريع عشان تكسب الرهان وتوقع خصمك!</p>
+                    </div>
+                </div>
+                <button onclick="closeRulesModal()" class="w-8 h-8 rounded-full bg-surfaceBtn hover:bg-white/15 text-zinc-200 font-black transition">✕</button>
             </div>
-            <ul class="space-y-2 text-xs text-zinc-200 leading-relaxed list-disc pr-4">
-                <li><strong>التوزيع (6 / 6 / 4):</strong> الشبكة 16 كارت (6 للفريق البرتقالي 🟠، 6 للفريق البلاتيني ⚪، و4 بين القنابل 💣 والمحايد ▪️).</li>
-                <li><strong>التيم ليدر (أول مايك 🎙️👑):</strong> هو الواصف الذي يرى ألوان الكروت، ويقدر يسمّي الفريق أو يبدّل المايك مع زميله.</li>
-                <li><strong>نظام الرهان:</strong> الواصف يكتب <strong>كلمة مفتاحية واحدة</strong> ويحدد عدد الكروت التي يراهن عليها.</li>
-                <li><strong>دبل كليك للتأكيد:</strong> أول ضغطة من المخمّن تُرشّح الكارت وتكبّره ليتفق الفريق، وتاني ضغطة تفتحه رسمياً.</li>
-                <li><strong>القنبلة 💣:</strong> فتح أي قنبلة ينهي المباراة فوراً لصالح الفريق المنافس!</li>
-            </ul>
-            <button onclick="closeRulesModal()" class="w-full py-2.5 rounded-xl bg-mshOrange text-white text-xs font-black">فهمت، يلا نلعب!</button>
+
+            <!-- Scrollable Content -->
+            <div class="overflow-y-auto space-y-3.5 py-3 pl-1 text-xs text-zinc-200 leading-relaxed">
+                <!-- 1. الفكرة وتقسيم الفرق -->
+                <div class="rounded-2xl bg-elevated/90 border border-white/10 p-3 space-y-1.5">
+                    <h4 class="text-xs font-black text-mshOrange">1️⃣ فكرة اللعبة وتقسيم الفرق (4 إلى 8 لاعبين)</h4>
+                    <p class="text-[11px] text-zinc-300">
+                        تحدي بين فريقين: <strong>الفريق البرتقالي 🟠</strong> و<strong>الفريق البلاتيني ⚪</strong> (من 2 ضد 2 حتى 4 ضد 4). في كل دور بتنزل شبكة جديدة من <strong>16 كارت</strong> مقسمة سراً:
+                    </p>
+                    <div class="grid grid-cols-3 gap-1.5 pt-1 text-center text-[10px] font-black">
+                        <div class="p-1.5 rounded-xl bg-mshOrange/15 border border-mshOrange/40 text-mshAmber">🟠 6 كروت للبرتقالي</div>
+                        <div class="p-1.5 rounded-xl bg-white/10 border border-white/25 text-white">⚪ 6 كروت للبلاتيني</div>
+                        <div class="p-1.5 rounded-xl bg-bombRed/15 border border-bombRed/40 text-bombRed">💣 4 فخاخ (قنابل ومحايد)</div>
+                    </div>
+                </div>
+
+                <!-- 2. الأدوار داخل الفريق -->
+                <div class="rounded-2xl bg-elevated/90 border border-white/10 p-3 space-y-1.5">
+                    <h4 class="text-xs font-black text-mshOrange">2️⃣ الأدوار داخل كل فريق</h4>
+                    <ul class="space-y-1 text-[11px] text-zinc-300 list-disc pr-4">
+                        <li><strong>🎙️👑 التيم ليدر / الواصف (مايك #1):</strong> هو الوحيد في فريقه اللي شايف ألوان الكروت. يقدر يغيّر اسم فريقه في اللوبي أو يسلّم المايك #1 لزميله.</li>
+                        <li><strong>🔍 المخمّنين (مايك #2، #3، #4):</strong> بيشوفوا الكلمات فقط بدون ألوان، ومهمتهم يفهموا تلميح الواصف ويختاروا الكروت الصح.</li>
+                    </ul>
+                </div>
+
+                <!-- 3. خطوات اللعب في كل دور -->
+                <div class="rounded-2xl bg-elevated/90 border border-white/10 p-3 space-y-1.5">
+                    <h4 class="text-xs font-black text-mshOrange">3️⃣ طريقة اللعب خطوة بخطوة (الدور رايح جاي)</h4>
+                    <ul class="space-y-1.5 text-[11px] text-zinc-300 list-disc pr-4">
+                        <li><strong>مرحلة الرهان:</strong> الواصف بيكتب <strong>كلمة مفتاحية واحدة فقط</strong> (ممنوع جمل أو نطق كلمة من الشبكة) ويراهن على عدد الكروت اللي فريقه هيجيبها بالكلمة دي (من 1 إلى 6).</li>
+                        <li><strong>مرحلة التخمين (نظام الدبل كليك 👆👆):</strong> المخمّنين بيتناقشوا؛ <strong>أول ضغطة</strong> بتعمل ترشيح وتكبير للكارت باسم اللاعب عشان الفريق يتفق، و<strong>تاني ضغطة</strong> بتفتح الكارت رسمياً.</li>
+                        <li><strong>تجدد اللوحة كل دور:</strong> بعد انتهاء كل دور (سواء كسبتوا الرهان أو خسرتوه)، الدور بيروح للفريق التاني وبتنزل <strong>16 كارت جديد تماماً</strong> لمنع استغلال التلميحات السابقة!</li>
+                    </ul>
+                </div>
+
+                <!-- 4. جدول النقاط والرهان -->
+                <div class="rounded-2xl bg-elevated/90 border border-mshOrange/30 p-3 space-y-2">
+                    <h4 class="text-xs font-black text-mshAmber">4️⃣ جدول النقاط (الرهان كله أو لا شيء!)</h4>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center">
+                        <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">1 كارت</div><div class="text-xs font-black text-mshOrange">+1 نقطة</div></div>
+                        <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">2 كارت</div><div class="text-xs font-black text-mshOrange">+3 نقاط</div></div>
+                        <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">3 كروت</div><div class="text-xs font-black text-mshOrange">+5 نقاط</div></div>
+                        <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">4 كروت</div><div class="text-xs font-black text-mshOrange">+7 نقاط</div></div>
+                        <div class="p-1.5 rounded-xl bg-pitch border border-white/10"><div class="text-[10px] text-zinc-400">5 كروت</div><div class="text-xs font-black text-mshOrange">+9 نقاط</div></div>
+                        <div class="p-1.5 rounded-xl bg-pitch border border-mshOrange/50"><div class="text-[10px] text-zinc-400">6 كروت</div><div class="text-xs font-black text-mshAmber">+10 نقاط</div></div>
+                    </div>
+                    <p class="text-[11px] text-zinc-300">
+                        • لازم تجيبوا <strong>كل الكروت اللي راهنتوا عليها بالكامل</strong> عشان تاخدوا النقط. لو الوقت خلص قبل ما تكملوا، أو فتحتوا كارت محايد أو كارت الخصم، الرهان بيضيع (<strong>0 نقاط</strong>) وينتقل الدور.<br>
+                        • <strong>شرط الفوز:</strong> أول فريق يوصل للسكور اللي حدده صاحب الروم (<strong>10 / 15 / 20 نقطة</strong> أو مفتوح) بيكسب الجيم!
+                    </p>
+                </div>
+
+                <!-- 5. القنبلة والمخالفة -->
+                <div class="rounded-2xl bg-elevated/90 border border-bombRed/40 p-3 space-y-1.5">
+                    <h4 class="text-xs font-black text-bombRed">5️⃣ القنبلة 💣 والمخالفة 🚨</h4>
+                    <ul class="space-y-1 text-[11px] text-zinc-300 list-disc pr-4">
+                        <li><strong>💣 القنبلة:</strong> لو فريق فتح كارت قنبلة، بيتخصم منه <strong>-3 نقاط فوراً</strong> وينتهي دوره وتنزل لوحة جديدة للفريق المنافس.</li>
+                        <li><strong>🚨 المخالفة:</strong> لو الواصف غش أو لمّح بصوته/إيده، الخصم يضغط زرار المخالفة؛ بيوصل إشعار لتيم ليدر الفريق المخالف، وعند موافقته <strong>يُلغى الدور بـ 0 نقاط للطرفين</strong>.</li>
+                    </ul>
+                </div>
+
+                <!-- 6. كروت الرخامة الـ 7 -->
+                <div class="rounded-2xl bg-elevated/90 border border-white/10 p-3 space-y-1.5">
+                    <h4 class="text-xs font-black text-mshAmber">6️⃣ كروت الرخامة 😈 (مرة واحدة لكل فريق في الجيم)</h4>
+                    <p class="text-[11px] text-zinc-300">تقدر تستخدمها أثناء دور الخصم لإرباكهم، وتختار قدرة من 7:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[10px] text-zinc-300 pt-0.5">
+                        <div>🌪️ <strong>لخبطة الأماكن (15ث):</strong> تشقلب الكروت عند الخصم.</div>
+                        <div>🙈 <strong>تغمية 5 ثواني:</strong> تغوّش الكلام على المخمّن.</div>
+                        <div>🤐 <strong>تكميم الواصف:</strong> تمنع الواصف من أي رد فعل.</div>
+                        <div>⏱️ <strong>عد تنازلي 10ث:</strong> تجبرهم يأكدوا قبل 10 ثواني.</div>
+                        <div>🔄 <strong>تغيير الكارت:</strong> تبدل كارت للخصم بكلمة جديدة.</div>
+                        <div>✂️ <strong>كسر الطمع:</strong> تقلل رهان الخصم كارت واحد.</div>
+                        <div class="sm:col-span-2">👁️ <strong>نظرة خاطفة (4ث):</strong> تكشف لفريقك مكان قنبلة أو محايد سراً.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="pt-2.5 border-t border-white/10 shrink-0">
+                <button onclick="closeRulesModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-l from-mshOrange to-mshOrangeDeep hover:brightness-110 text-white text-xs font-black shadow-lg transition">
+                    ✅ فهمت كل القوانين، يلا نلعب!
+                </button>
+            </div>
         </div>
     </div>
 
@@ -843,6 +926,7 @@
             roomCode: 'MSH1',
             selectedCategories: CATEGORIES_META.map(c => c.id),
             bombCount: 2,                // 1..4 bombs out of 4 remaining slots (6 + 6 + 4 = 16)
+            targetScore: 15,             // 10, 15, 20, or 0 (open)
             turnTimeLimit: 0,            // 0 = open, or 20, 30, 45, 60 seconds
             turnTimeLeft: 0,
             turnDeadline: 0,
@@ -851,6 +935,7 @@
             usedCardTitles: [],
             nominatedCardId: null,
             nominatedByPlayerId: null,
+            pendingFoul: null,           // { callerTeam, targetTeam }
             playerStats: {},
             status: 'lobby',             // 'lobby' | 'playing' | 'victory'
             victoryReason: '',
@@ -904,10 +989,10 @@
             return a;
         }
 
+        const WAGER_POINTS_MAP = { 1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 10 };
+
         function getWagerReward(wager) {
-            const rem = state.grid.filter(c => c.owner === state.activeTeam && !c.revealed).length;
-            const bonus = wager >= 2 ? 3 : 0;
-            return Math.min(10, wager + bonus + (wager === rem && wager >= 4 ? 3 : 0));
+            return WAGER_POINTS_MAP[wager] || 1;
         }
 
         function ensurePlayerStat(playerId) {
@@ -1028,6 +1113,7 @@
                 roomCode: state.roomCode,
                 selectedCategories: state.selectedCategories,
                 bombCount: state.bombCount,
+                targetScore: state.targetScore,
                 turnTimeLimit: state.turnTimeLimit,
                 turnDeadline: state.turnDeadline,
                 customSquadRaw: state.customSquadRaw,
@@ -1035,6 +1121,7 @@
                 usedCardTitles: state.usedCardTitles,
                 nominatedCardId: state.nominatedCardId,
                 nominatedByPlayerId: state.nominatedByPlayerId,
+                pendingFoul: state.pendingFoul,
                 playerStats: state.playerStats,
                 status: state.status,
                 victoryReason: state.victoryReason,
@@ -1093,6 +1180,7 @@
                     roomCode: d.roomCode || code,
                     selectedCategories: d.selectedCategories || CATEGORIES_META.map(c => c.id),
                     bombCount: d.bombCount ?? 2,
+                    targetScore: d.targetScore ?? 15,
                     turnTimeLimit: d.turnTimeLimit ?? 0,
                     turnDeadline: d.turnDeadline ?? 0,
                     customSquadRaw: d.customSquadRaw || '',
@@ -1100,6 +1188,7 @@
                     usedCardTitles: d.usedCardTitles || [],
                     nominatedCardId: d.nominatedCardId ?? null,
                     nominatedByPlayerId: d.nominatedByPlayerId ?? null,
+                    pendingFoul: d.pendingFoul ?? null,
                     playerStats: d.playerStats || {},
                     status: d.status || 'lobby',
                     victoryReason: d.victoryReason || '',
@@ -1474,6 +1563,13 @@
             renderAll();
         };
 
+        window.setTargetScore = function(pts) {
+            SoundFX.click();
+            state.targetScore = pts;
+            syncOnlineState();
+            renderAll();
+        };
+
         window.setTurnTimeLimit = function(sec) {
             SoundFX.click();
             state.turnTimeLimit = sec;
@@ -1486,6 +1582,56 @@
             syncOnlineState();
             const countEl = document.getElementById('totalPoolCountDisplay');
             if (countEl) countEl.textContent = getTotalAvailableCardsCount().toLocaleString('ar-EG');
+        };
+
+        window.addCustomSquadItem = function() {
+            const input = document.getElementById('customSquadNewInput');
+            if (!input) return;
+            const raw = input.value.trim();
+            if (!raw) return;
+
+            const existing = parseCustomSquadCards().map(c => c.title);
+            const incoming = raw
+                .split(/[\n,،/]+/)
+                .map(s => s.trim())
+                .filter(s => s.length >= 2);
+
+            if (incoming.length === 0) {
+                showToast('✍️ اكتب كلمة أو إفيه من حرفين على الأقل!', 'border-mshOrange');
+                return;
+            }
+
+            let addedCount = 0;
+            incoming.forEach(item => {
+                if (existing.length < 30 && !existing.includes(item)) {
+                    existing.push(item);
+                    addedCount++;
+                }
+            });
+
+            if (addedCount === 0 && existing.length >= 30) {
+                showToast('🚫 الحد الأقصى 30 كارت للشلة!', 'border-mshOrange');
+                return;
+            }
+
+            SoundFX.click();
+            state.customSquadRaw = existing.join('، ');
+            input.value = '';
+            syncOnlineState();
+            renderAll();
+            setTimeout(() => {
+                const reInput = document.getElementById('customSquadNewInput');
+                if (reInput) reInput.focus();
+            }, 30);
+        };
+
+        window.removeCustomSquadItem = function(idx) {
+            SoundFX.click();
+            const existing = parseCustomSquadCards().map(c => c.title);
+            existing.splice(idx, 1);
+            state.customSquadRaw = existing.join('، ');
+            syncOnlineState();
+            renderAll();
         };
 
         window.toggleMixCustomSquad = function() {
@@ -1514,6 +1660,7 @@
             state.guessesMadeInTurn = 0;
             state.nominatedCardId = null;
             state.nominatedByPlayerId = null;
+            state.pendingFoul = null;
             state.displayOrder = Array.from({ length: 16 }, (_, i) => i);
             state.lastRevealedCardId = null;
             updateLiveLog('🔄 رجعنا لصالة الغرفة! ظبطوا الفرق والتصنيفات والقنابل.');
@@ -1577,17 +1724,15 @@
                     turnClockInterval = null;
                     if (badge) badge.classList.add('hidden');
                     if (state.status === 'playing' && state.phase !== 'turnTransition') {
-                        if (state.phase === 'guessing' && state.guessesMadeInTurn > 0) {
-                            const pts = state.guessesMadeInTurn;
-                            state.scores[state.activeTeam] += pts;
-                            SoundFX.cashIn();
-                            updateLiveLog(`⏱️ انتهى الوقت! تم تأمين +${pts} نقطة تلقائياً لفريق ${state.teamNames[state.activeTeam]}.`);
+                        SoundFX.neutral();
+                        if (state.phase === 'guessing') {
+                            updateLiveLog(`⏱️ انتهى الوقت (${state.guessesMadeInTurn}/${state.confirmedWager})! لم يكتمل الرهان (0 نقاط) وانتقل الدور.`);
                         } else {
-                            SoundFX.neutral();
                             updateLiveLog(`⏱️ انتهى وقت التفكير! انتقل الدور إلى الفريق المنافس.`);
                         }
                         state.nominatedCardId = null;
                         state.nominatedByPlayerId = null;
+                        state.pendingFoul = null;
                         state.phase = 'turnTransition';
                         syncOnlineState();
                         renderAll();
@@ -1595,6 +1740,20 @@
                     }
                 }
             }, 500);
+        }
+
+        function checkScoreVictoryOrNewBoard() {
+            if (state.targetScore > 0) {
+                if (state.scores.A >= state.targetScore && state.scores.A >= state.scores.B) {
+                    triggerVictory('A', `🏆 وصل فريق ${state.teamNames.A} إلى ${state.scores.A} نقطة وحسم المباراة!`);
+                    return true;
+                }
+                if (state.scores.B >= state.targetScore && state.scores.B >= state.scores.A) {
+                    triggerVictory('B', `🏆 وصل فريق ${state.teamNames.B} إلى ${state.scores.B} نقطة وحسم المباراة!`);
+                    return true;
+                }
+            }
+            return false;
         }
 
         window.startNewGame = function() {
@@ -1622,6 +1781,7 @@
             state.guessesMadeInTurn = 0;
             state.nominatedCardId = null;
             state.nominatedByPlayerId = null;
+            state.pendingFoul = null;
             state.lastRevealedCardId = null;
             state.grid = generateGrid664(state.bombCount);
             state.displayOrder = Array.from({ length: 16 }, (_, i) => i);
@@ -1712,17 +1872,23 @@
             state.lastRevealedCardId = card.id;
             state.nominatedCardId = null;
             state.nominatedByPlayerId = null;
+            state.pendingFoul = null;
             const activeT = state.activeTeam;
             const oppT = activeT === 'A' ? 'B' : 'A';
             const stat = ensurePlayerStat(player.id);
 
-            // 1. BOMB -> Instant Defeat
+            // 1. BOMB -> -3 Points & Turn Ends Immediately
             if (card.owner === 'bomb') {
                 SoundFX.bomb();
                 stat.mistakes += 1;
+                state.scores[activeT] -= 3;
                 document.body.classList.add('bomb-screen-shake');
                 setTimeout(() => document.body.classList.remove('bomb-screen-shake'), 500);
-                triggerVictory(oppT, `💣 (${player.name}) فجّر القنبلة «${card.title}»! فوز ساحق لفريق ${state.teamNames[oppT]}!`);
+                updateLiveLog(`💣 انفجار! (${player.name}) فتح القنبلة «${card.title}» (-3 نقاط) وانتقل الدور!`);
+                state.phase = 'turnTransition';
+                syncOnlineState();
+                renderAll();
+                turnTransitionTimeout = setTimeout(() => advanceToNextTurn(), 1700);
                 return;
             }
 
@@ -1733,21 +1899,18 @@
                 SoundFX.correct(state.guessesMadeInTurn);
 
                 const remainingMine = state.grid.filter(c => c.owner === activeT && !c.revealed).length;
-                if (remainingMine === 0) {
-                    const pts = getWagerReward(Math.max(state.confirmedWager, state.guessesMadeInTurn));
-                    state.scores[activeT] += pts;
-                    stat.maxWagerWon = Math.max(stat.maxWagerWon, state.guessesMadeInTurn);
-                    triggerVictory(activeT, `🏆 فريق ${state.teamNames[activeT]} خلّص كل كروته الـ 6 بنجاح!`);
-                    return;
-                }
 
-                if (state.guessesMadeInTurn >= state.confirmedWager) {
-                    const pts = getWagerReward(state.confirmedWager);
+                if (state.guessesMadeInTurn >= state.confirmedWager || remainingMine === 0) {
+                    const effectiveWager = state.guessesMadeInTurn >= state.confirmedWager ? state.confirmedWager : state.guessesMadeInTurn;
+                    const pts = getWagerReward(effectiveWager);
                     state.scores[activeT] += pts;
-                    stat.maxWagerWon = Math.max(stat.maxWagerWon, state.confirmedWager);
+                    stat.maxWagerWon = Math.max(stat.maxWagerWon, effectiveWager);
                     SoundFX.cashIn();
-                    if (state.confirmedWager >= 3) triggerConfetti();
-                    updateLiveLog(`🎉 وحوش! كسبوا الرهان (${state.confirmedWager}/${state.confirmedWager}) وحصدوا +${pts} نقاط!`);
+                    if (effectiveWager >= 3) triggerConfetti();
+
+                    if (checkScoreVictoryOrNewBoard()) return;
+
+                    updateLiveLog(`🎉 وحوش! كسبوا الرهان (${state.guessesMadeInTurn}/${state.confirmedWager}) وحصدوا +${pts} نقاط!`);
                     state.phase = 'turnTransition';
                     syncOnlineState();
                     renderAll();
@@ -1755,23 +1918,21 @@
                     return;
                 }
 
-                updateLiveLog(`✅ صح! «${card.title}» (${state.guessesMadeInTurn}/${state.confirmedWager}) — كملوا أو أمّنوا النقاط!`);
+                updateLiveLog(`✅ صح! «${card.title}» (${state.guessesMadeInTurn}/${state.confirmedWager}) — كملوا باقي الرهان!`);
                 syncOnlineState();
                 renderAll();
                 return;
             }
 
-            // 3. OPPONENT CARD -> Points to Opponent + Turn Ends
+            // 3. OPPONENT CARD -> Turn Ends (0 pts for active team)
             if (card.owner === oppT) {
                 SoundFX.opponentCard();
                 stat.mistakes += 1;
-                state.scores[oppT] += 2;
                 const remainingOpp = state.grid.filter(c => c.owner === oppT && !c.revealed).length;
                 if (remainingOpp === 0) {
-                    triggerVictory(oppT, `🎁 (${player.name}) فتح آخر كارت لفريق ${state.teamNames[oppT]} وأهداهم الفوز!`);
-                    return;
+                    if (checkScoreVictoryOrNewBoard()) return;
                 }
-                updateLiveLog(`😱 ورطة! «${card.title}» طلع تبع ${state.teamNames[oppT]} (+2 نقطة للخصم) وانتقل الدور!`);
+                updateLiveLog(`😱 ورطة! «${card.title}» طلع تبع ${state.teamNames[oppT]} — ضاع الرهان (0 نقاط) وانتقل الدور!`);
                 state.phase = 'turnTransition';
                 syncOnlineState();
                 renderAll();
@@ -1781,33 +1942,21 @@
 
             // 4. NEUTRAL CARD -> Turn Ends with 0 pts
             SoundFX.neutral();
-            updateLiveLog(`▪️ «${card.title}» كارت محايد! ضاع الرهان وانتقل الدور للخصم.`);
+            updateLiveLog(`▪️ «${card.title}» كارت محايد! ضاع الرهان (0 نقاط) وانتقل الدور للخصم.`);
             state.phase = 'turnTransition';
             syncOnlineState();
             renderAll();
             turnTransitionTimeout = setTimeout(() => advanceToNextTurn(), 1600);
         }
 
-        window.bankPartialPoints = function() {
-            if (state.phase !== 'guessing' || state.guessesMadeInTurn < 1) return;
-            SoundFX.cashIn();
-            const pts = state.guessesMadeInTurn;
-            state.scores[state.activeTeam] += pts;
-            state.nominatedCardId = null;
-            state.nominatedByPlayerId = null;
-            updateLiveLog(`✋ تأمين ذكي! فريق ${state.teamNames[state.activeTeam]} أمّن +${pts} نقطة وسلّم الدور.`);
-            state.phase = 'turnTransition';
-            syncOnlineState();
-            renderAll();
-            turnTransitionTimeout = setTimeout(() => advanceToNextTurn(), 1400);
-        };
-
         function advanceToNextTurn() {
             if (state.status !== 'playing') return;
             clearAllTimers();
             state.nominatedCardId = null;
             state.nominatedByPlayerId = null;
+            state.pendingFoul = null;
             state.lastRevealedCardId = null;
+            state.grid = generateGrid664(state.bombCount);
             state.displayOrder = Array.from({ length: 16 }, (_, i) => i);
             state.turnsInRound += 1;
             if (state.turnsInRound >= 2) {
@@ -1823,7 +1972,7 @@
             state.guessesMadeInTurn = 0;
 
             const nextLeader = state.players.find(p => p.team === state.activeTeam && p.slot === 1);
-            updateLiveLog(`🔄 الدور انتقل إلى ${state.teamNames[state.activeTeam]} — (${nextLeader?.name}) يختار الكلمة والرهان!`);
+            updateLiveLog(`🔄 الدور انتقل إلى ${state.teamNames[state.activeTeam]} بلوحة كروت جديدة — (${nextLeader?.name}) يختار الكلمة والرهان!`);
             if (state.turnTimeLimit > 0) startTurnClock();
             syncOnlineState();
             renderAll();
@@ -2000,15 +2149,32 @@
         window.closeFoulModal = function() {
             document.getElementById('foulModal').classList.add('hidden');
         };
-        window.confirmFoulPenalty = function() {
+        window.requestFoulPenalty = function() {
             const callerTeam = state.foulModalCallerTeam;
             closeFoulModal();
-            if (!callerTeam) return;
+            if (!callerTeam || state.phase !== 'guessing') return;
             SoundFX.foul();
-            state.scores[callerTeam] += 2;
+            const targetTeam = callerTeam === 'A' ? 'B' : 'A';
+            state.pendingFoul = { callerTeam, targetTeam };
+            updateLiveLog(`🚨 فريق ${state.teamNames[callerTeam]} طلب مخالفة! في انتظار موافقة تيم ليدر ${state.teamNames[targetTeam]}...`);
+            syncOnlineState();
+            renderAll();
+        };
+        window.respondToFoul = function(approved) {
+            if (!state.pendingFoul) return;
+            const { callerTeam, targetTeam } = state.pendingFoul;
+            state.pendingFoul = null;
+            if (!approved) {
+                SoundFX.click();
+                updateLiveLog(`❌ تيم ليدر ${state.teamNames[targetTeam]} رفض طلب المخالفة واستمر اللعب!`);
+                syncOnlineState();
+                renderAll();
+                return;
+            }
+            SoundFX.foul();
             state.nominatedCardId = null;
             state.nominatedByPlayerId = null;
-            updateLiveLog(`🚨 مخالفة رسمية! إلغاء دور الخصم ومنح +2 نقطة جزائية لفريق ${state.teamNames[callerTeam]}!`);
+            updateLiveLog(`🚨 تمت الموافقة على المخالفة! أُلغي الدور (0 نقاط للطرفين) وانتقل الدور إلى ${state.teamNames[callerTeam]}.`);
             state.phase = 'turnTransition';
             syncOnlineState();
             renderAll();
@@ -2091,7 +2257,7 @@
                         <!-- Scoreboard Pill -->
                         <div class="flex items-center gap-1.5 bg-pitch px-2.5 py-1 rounded-xl border border-white/10 shrink-0">
                             <span class="text-xs font-black text-mshOrange">${state.scores.A}</span>
-                            <span class="text-[9px] text-zinc-500 font-black">VS</span>
+                            <span class="text-[9px] text-zinc-500 font-black">${state.targetScore > 0 ? '/' + state.targetScore : 'VS'}</span>
                             <span class="text-xs font-black text-teamB">${state.scores.B}</span>
                         </div>
                     </div>
@@ -2177,52 +2343,81 @@
                             <span class="text-[10px] font-bold text-zinc-400">التصنيفات (اختر واحد أو أكثر):</span>
                             <button onclick="selectAllCategories()" class="text-[10px] font-black text-mshAmber hover:underline">تحديد الكل (مكس)</button>
                         </div>
-                        <div class="flex flex-wrap gap-1.5">
+                        <div class="grid grid-cols-3 gap-1.5">
                             ${CATEGORIES_META.map(cat => {
                                 const active = state.selectedCategories.includes(cat.id);
                                 return `
-                                    <button onclick="toggleCategory('${cat.id}')" class="px-2.5 py-1 rounded-xl text-[10px] font-black border transition ${active ? 'bg-mshOrange text-white border-mshAmber shadow-sm' : 'bg-pitch text-zinc-400 border-white/10 hover:text-white'}">
-                                        ${cat.emoji} ${cat.label}
+                                    <button onclick="toggleCategory('${cat.id}')" class="px-2 py-1.5 rounded-xl border text-[10px] font-black flex items-center gap-1 truncate transition ${active ? 'bg-mshOrange/20 border-mshOrange text-white' : 'bg-pitch border-white/10 text-zinc-500'}">
+                                        <span>${cat.emoji}</span>
+                                        <span class="truncate">${cat.label}</span>
                                     </button>
                                 `;
                             }).join('')}
                         </div>
                     </div>
 
-                    <!-- Bombs & Turn Timer -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- Target Score, Bombs & Turn Timer -->
+                    <div class="space-y-2.5">
                         <div class="space-y-1">
-                            <span class="block text-[10px] font-bold text-zinc-400">💣 عدد القنابل (من أصل 4 خانات):</span>
-                            <div class="grid grid-cols-4 gap-1">
-                                ${[1, 2, 3, 4].map(b => `
-                                    <button onclick="setBombCount(${b})" class="py-1.5 rounded-lg text-[10px] font-black border transition ${state.bombCount === b ? 'bg-bombRed text-white border-red-300' : 'bg-pitch text-zinc-400 border-white/10'}">
-                                        ${b} 💣
+                            <span class="block text-[10px] font-bold text-zinc-400">🏆 الجيم من كام نقطة؟</span>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                ${[10, 15, 20, 0].map(pts => `
+                                    <button onclick="setTargetScore(${pts})" class="py-1.5 rounded-lg text-[10px] font-black border transition ${state.targetScore === pts ? 'bg-mshOrange text-white border-mshAmber' : 'bg-pitch text-zinc-400 border-white/10'}">
+                                        ${pts === 0 ? '∞ مفتوح' : pts + ' نقطة'}
                                     </button>
                                 `).join('')}
                             </div>
                         </div>
 
-                        <div class="space-y-1">
-                            <span class="block text-[10px] font-bold text-zinc-400">⏱️ مؤقت التفكير:</span>
-                            <div class="grid grid-cols-5 gap-1">
-                                ${[0, 20, 30, 45, 60].map(sec => `
-                                    <button onclick="setTurnTimeLimit(${sec})" class="py-1.5 rounded-lg text-[10px] font-black border transition ${state.turnTimeLimit === sec ? 'bg-mshOrange text-white border-mshAmber' : 'bg-pitch text-zinc-400 border-white/10'}">
-                                        ${sec === 0 ? '∞' : sec + 'ث'}
-                                    </button>
-                                `).join('')}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="space-y-1">
+                                <span class="block text-[10px] font-bold text-zinc-400">💣 عدد القنابل (-3ن):</span>
+                                <div class="grid grid-cols-4 gap-1">
+                                    ${[1, 2, 3, 4].map(b => `
+                                        <button onclick="setBombCount(${b})" class="py-1.5 rounded-lg text-[10px] font-black border transition ${state.bombCount === b ? 'bg-bombRed text-white border-red-300' : 'bg-pitch text-zinc-400 border-white/10'}">
+                                            ${b} 💣
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="space-y-1">
+                                <span class="block text-[10px] font-bold text-zinc-400">⏱️ مؤقت التفكير:</span>
+                                <div class="grid grid-cols-5 gap-1">
+                                    ${[0, 20, 30, 45, 60].map(sec => `
+                                        <button onclick="setTurnTimeLimit(${sec})" class="py-1.5 rounded-lg text-[10px] font-black border transition ${state.turnTimeLimit === sec ? 'bg-mshOrange text-white border-mshAmber' : 'bg-pitch text-zinc-400 border-white/10'}">
+                                            ${sec === 0 ? '∞' : sec + 'ث'}
+                                        </button>
+                                    `).join('')}
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Custom Squad Inside Jokes -->
-                    <div class="space-y-1">
+                    <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-bold text-zinc-400">👑 كروت الشلة الخاصة (اختياري):</span>
+                            <span class="text-[10px] font-bold text-zinc-400">👑 كروت الشلة الخاصة (${parseCustomSquadCards().length}/30):</span>
                             <button onclick="toggleMixCustomSquad()" class="text-[10px] font-black ${state.mixCustomSquad ? 'text-mshOrange' : 'text-zinc-500'}">
                                 ${state.mixCustomSquad ? '✅ مفعّلة' : '⬜ معطّلة'}
                             </button>
                         </div>
-                        <input type="text" value="${escapeHtml(state.customSquadRaw)}" oninput="updateCustomSquadText(this.value)" placeholder="اكتب أسماء أصحابكم أو إفيهاتكم مفصولة بفاصلة..." class="w-full bg-pitch border border-white/10 focus:border-mshOrange rounded-xl px-3 py-2 text-[11px] font-bold text-white outline-none">
+                        <div class="flex gap-1.5">
+                            <input id="customSquadNewInput" type="text" maxlength="28" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomSquadItem();}" placeholder="اكتب اسم صاحبك أو إفيه واضغط إضافة..." class="flex-1 bg-pitch border border-white/10 focus:border-mshOrange rounded-xl px-3 py-2 text-[11px] font-bold text-white outline-none">
+                            <button onclick="addCustomSquadItem()" class="px-3 py-2 rounded-xl bg-mshOrange hover:brightness-110 text-white text-[11px] font-black shrink-0 transition active:scale-95">
+                                ➕ إضافة
+                            </button>
+                        </div>
+                        ${parseCustomSquadCards().length > 0 ? `
+                            <div class="flex flex-wrap gap-1.5 pt-1 max-h-24 overflow-y-auto">
+                                ${parseCustomSquadCards().map((c, idx) => `
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-mshOrange/15 border border-mshOrange/40 text-[10px] font-black text-mshAmber">
+                                        <span>👑 ${escapeHtml(c.title)}</span>
+                                        <button onclick="removeCustomSquadItem(${idx})" class="text-zinc-400 hover:text-bombRed font-black leading-none">✕</button>
+                                    </span>
+                                `).join('')}
+                            </div>
+                        ` : ''}
                     </div>
 
                     <button onclick="startNewGame()" class="w-full py-3 rounded-2xl bg-gradient-to-l from-mshOrange to-mshOrangeDeep hover:brightness-110 text-white text-xs font-black shadow-lg shadow-orange-600/25 transition active:scale-95">
@@ -2232,7 +2427,7 @@
             ` : `
                 <div class="rounded-2xl bg-elevated/70 border border-white/10 p-3 text-center space-y-1">
                     <div class="text-xs font-black text-mshAmber">⏳ في انتظار صاحب الروم يبدأ الجيم...</div>
-                    <div class="text-[10px] text-zinc-400">التوزيع: 6 برتقالي • 6 بلاتيني • ${state.bombCount} قنبلة 💣 + ${4 - state.bombCount} محايد</div>
+                    <div class="text-[10px] text-zinc-400">الهدف: ${state.targetScore > 0 ? state.targetScore + ' نقطة' : 'مفتوح'} • ${state.bombCount} قنبلة 💣 (-3ن)</div>
                 </div>
             `;
 
@@ -2366,6 +2561,20 @@
                 `;
             } else if (state.phase === 'wagering') {
                 if (amIActiveLeader) {
+                    const teammates = state.players.filter(p => p.team === player.team && p.slot > 1).sort((a, b) => a.slot - b.slot);
+                    const swapLeaderHtml = teammates.length > 0 ? `
+                        <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-white/10 flex-wrap">
+                            <span class="text-[10px] font-bold text-zinc-400">🔄 تسليم المايك #1 لزميلك:</span>
+                            <div class="flex items-center gap-1 flex-wrap">
+                                ${teammates.map(tm => `
+                                    <button onclick="swapLeaderWithMember('${player.team}', ${tm.id})" class="px-2 py-0.5 rounded-lg bg-surfaceBtn hover:bg-mshOrange/20 border border-white/15 hover:border-mshOrange text-[10px] font-black text-zinc-200 transition">
+                                        🎙️ ${escapeHtml(tm.name)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : '';
+
                     const maxWager = Math.max(1, Math.min(6, remMine));
                     const wagerBtns = Array.from({ length: maxWager }, (_, i) => i + 1).map(w => {
                         const sel = state.pendingWager === w;
@@ -2389,6 +2598,7 @@
                             <button onclick="lockInWager()" class="w-full py-2.5 rounded-xl bg-gradient-to-l from-mshOrange to-mshOrangeDeep text-white text-xs font-black shadow-md active:scale-95">
                                 ✅ ثبّت الرهان وابدأ التخمين
                             </button>
+                            ${swapLeaderHtml}
                         </div>
                     `;
                 } else {
@@ -2428,15 +2638,11 @@
                                 إلغاء
                             </button>
                         </div>
-                    ` : (state.guessesMadeInTurn >= 1 ? `
-                        <button onclick="bankPartialPoints()" class="w-full py-2.5 rounded-xl bg-teamB hover:bg-white text-pitch text-xs font-black shadow">
-                            ✋ تأمين النقاط (+${state.guessesMadeInTurn} نقطة) وإنهاء الدور
-                        </button>
                     ` : `
                         <div class="text-center text-[10px] text-zinc-400 font-bold py-1">
-                            👆 اضغط على الكارت لترشيحه وتكبيره، ثم اضغط مرة تانية للتأكيد
+                            👆 اضغط على الكارت لترشيحه وتكبيره، ثم اضغط مرة تانية للتأكيد (باقي ${state.confirmedWager - state.guessesMadeInTurn} كروت)
                         </div>
-                    `);
+                    `;
 
                     bottomDock = `
                         <div class="rounded-2xl bg-elevated border border-mshOrange/40 p-2.5 space-y-2">
@@ -2445,16 +2651,29 @@
                         </div>
                     `;
                 } else if (amIActiveLeader) {
+                    const foulApprovalBox = (state.pendingFoul && state.pendingFoul.targetTeam === player.team) ? `
+                        <div class="rounded-xl bg-bombRed/20 border-2 border-bombRed p-2.5 space-y-2 text-center animate-pulse">
+                            <div class="text-xs font-black text-white">🚨 الفريق المنافس يطلب مخالفة على دورك!</div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button onclick="respondToFoul(true)" class="py-2 rounded-lg bg-bombRed text-white text-xs font-black">✅ موافق (إلغاء الدور)</button>
+                                <button onclick="respondToFoul(false)" class="py-2 rounded-lg bg-surfaceBtn text-zinc-200 text-xs font-black">❌ رفض</button>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="text-center text-[10px] font-black text-bombRed">
+                            🤐 التزم الصمت التام! ممنوع أي تلميح أو رد فعل أثناء تخمين فريقك
+                        </div>
+                    `;
+
                     bottomDock = `
                         <div class="rounded-2xl bg-elevated border border-white/10 p-2.5 space-y-1.5">
                             ${clueBanner}
-                            <div class="text-center text-[10px] font-black text-bombRed">
-                                🤐 التزم الصمت التام! ممنوع أي تلميح أو رد فعل أثناء تخمين فريقك
-                            </div>
+                            ${foulApprovalBox}
                         </div>
                     `;
                 } else if (amIOpponent) {
                     const sabUsed = state.sabotageUsed[player.team];
+                    const foulPending = Boolean(state.pendingFoul);
                     bottomDock = `
                         <div class="rounded-2xl bg-elevated border border-white/10 p-2.5 space-y-2">
                             ${clueBanner}
@@ -2462,8 +2681,8 @@
                                 <button onclick="openSabotageModal('${player.team}')" ${sabUsed ? 'disabled' : ''} class="py-2 rounded-xl text-xs font-black border transition ${sabUsed ? 'bg-pitch border-white/5 text-zinc-600 cursor-not-allowed' : 'bg-mshOrange/20 hover:bg-mshOrange/30 border-mshOrange text-mshAmber'}">
                                     ${sabUsed ? '😈 الرخامة استُخدمت' : '😈 كارت الرخامة'}
                                 </button>
-                                <button onclick="openFoulModal('${player.team}')" class="py-2 rounded-xl bg-bombRed/20 hover:bg-bombRed/30 border border-bombRed/60 text-bombRed text-xs font-black transition">
-                                    🚨 مخالفة (+2ن)
+                                <button onclick="openFoulModal('${player.team}')" ${foulPending ? 'disabled' : ''} class="py-2 rounded-xl border text-xs font-black transition ${foulPending ? 'bg-pitch border-white/5 text-zinc-500 cursor-not-allowed' : 'bg-bombRed/20 hover:bg-bombRed/30 border-bombRed/60 text-bombRed'}">
+                                    ${foulPending ? '⏳ بانتظار التيم ليدر' : '🚨 مخالفة (إلغاء الدور)'}
                                 </button>
                             </div>
                         </div>
